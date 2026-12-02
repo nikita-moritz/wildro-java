@@ -201,6 +201,10 @@ public class Event {
 	@Column(name = "original_locale")
 	private String originalLocale;
 
+	/** Only tries the site out, shown with a badge (V16). Set in the database by the operator, never written from here. */
+	@Column(name = "test", insertable = false, updatable = false)
+	private boolean test;
+
 	/** When it first went public, for the limit on publications per day. */
 	@Column(name = "published_at")
 	private Instant publishedAt;
@@ -696,6 +700,10 @@ public class Event {
 
 	public String getOriginalLocale() {
 		return this.originalLocale;
+	}
+
+	public boolean isTest() {
+		return this.test;
 	}
 
 	public Instant getPublishedAt() {

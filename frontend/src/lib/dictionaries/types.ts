@@ -156,6 +156,8 @@ export interface Dictionary {
   difficulty: Record<Difficulty, string>;
   /** The badge on a card and a page, and the filter's choices. */
   price: { free: string; paid: string };
+  /** A group or event that only tries the site out, marked by the operator (owner's call, 2026-12-02). */
+  testEntry: { badge: string; event: string; community: string };
   /** The offer to add wildro to a phone's home screen. */
   install: { title: string; body: string; iosSteps: [string, string, string]; install: string; gotIt: string; close: string };
   footer: {

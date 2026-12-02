@@ -10,12 +10,17 @@ public final class Views {
 	}
 
 	/** A row of the public list. */
-	public record Summary(String slug, String name, String area, String locale, long memberCount, String logoUrl) {
+	public record Summary(String slug, String name, String area, String locale, long memberCount, String logoUrl,
+			boolean test) {
 	}
 
-	/** The public page. Only the number of members, never their names (§18.3). */
+	/**
+	 * The public page. Only the number of members, never their names (§18.3).
+	 * {@code test}: a group that only tries the site out, shown with a badge.
+	 */
 	public record Page(long id, String slug, String name, String description, String area, String locale,
-			String status, List<String> links, long memberCount, Instant createdAt, Instant closedAt, String logoUrl) {
+			String status, List<String> links, long memberCount, Instant createdAt, Instant closedAt, String logoUrl,
+			boolean test) {
 	}
 
 	/** The caller's standing in one community; {@code role} null when not a member. */

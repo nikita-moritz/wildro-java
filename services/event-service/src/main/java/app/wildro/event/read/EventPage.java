@@ -53,7 +53,9 @@ public record EventPage(
 		String originalLocale,
 		/** The community that owns it, for a link to its page; null otherwise. */
 		String communitySlug,
-		Instant updatedAt) {
+		Instant updatedAt,
+		/** Only tries the site out: the page carries a "Test" badge. */
+		boolean test) {
 
 	public record Link(LinkNetwork network, String url) {
 	}

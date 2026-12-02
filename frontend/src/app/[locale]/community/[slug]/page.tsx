@@ -8,6 +8,7 @@ import { EventListItem, eventCardText } from "@/components/event-list-item";
 import { ReportForm } from "@/components/report-form";
 import { ShareBar } from "@/components/share/share-bar";
 import { SiteFooter } from "@/components/site-footer";
+import { TestBadge } from "@/components/test-badge";
 import { getCommunity, getCommunityEvents } from "@/lib/communities";
 import { getDictionary } from "@/lib/dictionaries";
 import { formatCount, formatWeekdayDate } from "@/lib/format";
@@ -87,6 +88,7 @@ export default async function CommunityPage({ params }: PageProps<"/[locale]/com
             <h1 lang={community.locale} className="text-3xl font-semibold tracking-tight">
               {community.name}
             </h1>
+            {community.test && <TestBadge label={t.testEntry.badge} hint={t.testEntry.community} className="self-start" />}
             <p className="text-sm text-muted-foreground">
               {community.area} · {members}
             </p>

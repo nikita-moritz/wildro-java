@@ -24,6 +24,7 @@ import { EditIsland } from "@/components/own/edit-island";
 import { EventListItem, eventCardText } from "@/components/event-list-item";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
+import { TestBadge } from "@/components/test-badge";
 import { communityShown } from "@/lib/communities";
 import { getDictionary, type Dictionary } from "@/lib/dictionaries";
 import { getEvent, getFeed, type EventPage } from "@/lib/events-api";
@@ -194,6 +195,7 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
           </div>
 
           <div className="flex flex-wrap gap-2">
+            {event.test && <TestBadge label={t.testEntry.badge} hint={t.testEntry.event} className="px-2.5 py-1 text-xs" />}
             {own && <Chip className="border-primary/30 bg-primary/10 text-primary">{t.event.ownBadge}</Chip>}
             <Chip>
               <ActivityIcon className="h-3 w-3 text-muted-foreground" />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ACTIVITY_ICON, DIFFICULTY_STYLE } from "@/components/activity";
 import { CoverThumb } from "@/components/cover-thumb";
 import { LogoMark } from "@/components/logo-mark";
+import { TestBadge } from "@/components/test-badge";
 import type { Dictionary } from "@/lib/dictionaries";
 import type { EventCard } from "@/lib/events-api";
 import { defaultCover } from "@/lib/covers";
@@ -62,7 +63,10 @@ export function EventTeaser({ event, locale, t }: { event: EventCard; locale: Lo
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="line-clamp-2 leading-snug font-semibold group-hover:text-primary">{event.name}</h3>
+        <h3 className="line-clamp-2 leading-snug font-semibold group-hover:text-primary">
+          {event.test && <TestBadge label={t.testEntry.badge} hint={t.testEntry.event} className="mr-1.5 align-[0.15em]" />}
+          {event.name}
+        </h3>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 shrink-0" />

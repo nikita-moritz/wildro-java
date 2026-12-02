@@ -92,7 +92,7 @@ class CalendarFileTest {
 				"Wir wandern gemeinsam.", ActivityType.HIKING, null, Instant.parse(start),
 				end == null ? null : Instant.parse(end), Instant.parse(start), 50.7753, 6.0839, "Wandertreff Aachen",
 				null, null, BigDecimal.TEN, null, null, null, null, List.of(), List.of(), EventKind.OWN, "de", null,
-				NOW);
+				NOW, false);
 	}
 
 }

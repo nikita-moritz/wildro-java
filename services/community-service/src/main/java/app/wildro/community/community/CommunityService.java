@@ -64,7 +64,7 @@ public class CommunityService {
 		return this.store.listActive(query, page, size)
 			.stream()
 			.map((s) -> new Views.Summary(s.slug(), s.name(), s.area(), s.locale(), s.memberCount(),
-					this.logos.urlOf(s.logoUrl())))
+					this.logos.urlOf(s.logoUrl()), s.test()))
 			.toList();
 	}
 
@@ -74,7 +74,7 @@ public class CommunityService {
 		CommunityStore.Row row = visible(slug);
 		return new Views.Page(row.id(), row.slug(), row.name(), row.description(), row.area(), row.locale(),
 				row.status(), this.store.links(row.id()), this.store.memberCount(row.id()), row.createdAt(),
-				row.closedAt(), this.logos.urlOf(row.logoFile()));
+				row.closedAt(), this.logos.urlOf(row.logoFile()), row.test());
 	}
 
 	/** The caller's role here, also what the event service asks before an event is written in this community's name. */

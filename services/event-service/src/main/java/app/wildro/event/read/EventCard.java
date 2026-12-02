@@ -36,5 +36,7 @@ public record EventCard(
 		/** OWN shows "organiser on wildro", EXTERNAL "from the source" (SPEC.md §18.2). */
 		EventKind kind,
 		/** The language an own event was written in; null for an external one. */
-		String originalLocale) {
+		String originalLocale,
+		/** Only tries the site out: the card carries a "Test" badge. */
+		boolean test) {
 }

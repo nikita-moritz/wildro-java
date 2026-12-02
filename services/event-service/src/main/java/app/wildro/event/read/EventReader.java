@@ -168,7 +168,8 @@ public class EventReader {
 				event.getKind(),
 				event.getOriginalLocale(),
 				event.getCommunitySlug(),
-				event.getUpdatedAt());
+				event.getUpdatedAt(),
+				event.isTest());
 	}
 
 	private static EventPage.Credit credit(CoverCredit credit) {

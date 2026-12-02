@@ -7,6 +7,7 @@ import { CommunityLogo } from "@/components/community/community-logo";
 import { SearchBox } from "@/components/search-box";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
+import { TestBadge } from "@/components/test-badge";
 import { listCommunities } from "@/lib/communities";
 import { getDictionary } from "@/lib/dictionaries";
 import { MAX_QUERY_LENGTH } from "@/lib/feed-filter";
@@ -74,6 +75,7 @@ export default async function CommunitiesPage({ params, searchParams }: PageProp
                     <span lang={community.locale} className="font-medium">
                       {community.name}
                     </span>
+                    {community.test && <TestBadge label={t.testEntry.badge} hint={t.testEntry.community} className="self-start" />}
                     <span className="text-sm text-muted-foreground">{community.area}</span>
                     <span className="text-xs text-muted-foreground">
                       {formatCount(t.community.members, community.memberCount, locale)}

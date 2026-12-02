@@ -156,6 +156,7 @@ export const de: Dictionary = {
   },
   install: { title: "wildro auf den Startbildschirm", body: "Mit einem Fingertipp zu den Outdoor-Events rund um Aachen, wie eine App.", iosSteps: ["Tippe in der Leiste unten auf „⋯“ und dann auf Teilen.", "Wähle „Zum Home-Bildschirm“. Fehlt der Punkt, tippe auf „Mehr anzeigen“.", "Tippe auf „Hinzufügen“."], install: "Installieren", gotIt: "Verstanden", close: "Schließen" },
   price: { free: "Kostenlos", paid: "Kostenpflichtig" },
+  testEntry: { badge: "Test", event: "Testeintrag, findet nicht statt", community: "Testgruppe, nur zum Ausprobieren der Seite" },
   difficulty: {
     EASY: "Leicht",
     MEDIUM: "Mittel",

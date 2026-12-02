@@ -28,6 +28,8 @@ const summarySchema = z.object({
   locale: z.enum(LOCALES),
   memberCount: z.number().int(),
   logoUrl: z.string().nullish().transform((value) => value ?? null),
+  /** Only tries the site out: shown with a "Test" badge. */
+  test: z.boolean().default(false),
 });
 
 const listSchema = z.object({ items: z.array(summarySchema), page: z.number().int(), hasNext: z.boolean() });
@@ -45,6 +47,7 @@ export const communityPageSchema = z.object({
   createdAt: z.string(),
   closedAt: z.string().nullable(),
   logoUrl: z.string().nullish().transform((value) => value ?? null),
+  test: z.boolean().default(false),
 });
 
 export type CommunityPage = z.infer<typeof communityPageSchema>;

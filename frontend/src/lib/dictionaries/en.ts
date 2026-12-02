@@ -156,6 +156,7 @@ export const en: Dictionary = {
   },
   install: { title: "Add wildro to your home screen", body: "One tap to outdoor events around Aachen, like an app.", iosSteps: ["Tap “⋯” in the bar at the bottom, then Share.", "Choose “Add to Home Screen”. If it is missing, tap “View More”.", "Tap “Add”."], install: "Install", gotIt: "Got it", close: "Close" },
   price: { free: "Free", paid: "Paid" },
+  testEntry: { badge: "Test", event: "Test entry, does not take place", community: "Test group, only for trying out the site" },
   difficulty: {
     EASY: "Easy",
     MEDIUM: "Medium",

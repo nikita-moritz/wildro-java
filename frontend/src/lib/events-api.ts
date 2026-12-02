@@ -61,6 +61,8 @@ export const eventCardSchema = z.object({
   kind: z.enum(["EXTERNAL", "OWN"]),
   /** The language an own event was written in; null for an external one. */
   originalLocale: z.enum(LOCALES).nullable(),
+  /** Only tries the site out: shown with a "Test" badge. Absent from an older service. */
+  test: z.boolean().default(false),
 });
 
 const feedPageSchema = z.object({
@@ -113,6 +115,7 @@ const eventPageSchema = z.object({
   originalLocale: z.enum(LOCALES).nullable(),
   communitySlug: z.string().nullable(),
   updatedAt: instant,
+  test: z.boolean().default(false),
 });
 
 const eventPointSchema = z.object({

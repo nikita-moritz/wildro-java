@@ -25,18 +25,18 @@ public class CommunityStore {
 	}
 
 	public record Row(long id, String slug, String name, String description, String area, String locale, String status,
-			Instant createdAt, Instant closedAt, String logoFile) {
+			Instant createdAt, Instant closedAt, String logoFile, boolean test) {
 	}
 
 	public Optional<Row> find(String slug) {
 		return this.jdbc.sql("""
-				SELECT id, slug, name, description, area, locale, status, created_at, closed_at, logo_file
+				SELECT id, slug, name, description, area, locale, status, created_at, closed_at, logo_file, test
 				FROM communities WHERE slug = :slug
 				""").param("slug", slug).query((rs, n) -> new Row(rs.getLong("id"), rs.getString("slug"),
 				rs.getString("name"), rs.getString("description"), rs.getString("area"), rs.getString("locale"),
 				rs.getString("status"), rs.getTimestamp("created_at").toInstant(),
 				rs.getTimestamp("closed_at") == null ? null : rs.getTimestamp("closed_at").toInstant(),
-				rs.getString("logo_file")))
+				rs.getString("logo_file"), rs.getBoolean("test")))
 			.optional();
 	}
 
@@ -109,7 +109,7 @@ public class CommunityStore {
 	 */
 	List<Views.Summary> listActive(String query, int page, int size) {
 		return this.jdbc.sql("""
-				SELECT c.slug, c.name, c.area, c.locale, c.logo_file, count(m.user_id) AS members
+				SELECT c.slug, c.name, c.area, c.locale, c.logo_file, c.test, count(m.user_id) AS members
 				FROM communities c LEFT JOIN memberships m ON m.community_id = c.id
 				WHERE c.status = 'ACTIVE'
 				  AND (lower(c.name) LIKE :pattern OR lower(c.area) LIKE :pattern)
@@ -121,7 +121,7 @@ public class CommunityStore {
 			.param("offset", page * size)
 			// logoUrl carries the file name here; the service turns it into the address.
 			.query((rs, n) -> new Views.Summary(rs.getString("slug"), rs.getString("name"), rs.getString("area"),
-					rs.getString("locale"), rs.getLong("members"), rs.getString("logo_file")))
+					rs.getString("locale"), rs.getLong("members"), rs.getString("logo_file"), rs.getBoolean("test")))
 			.list();
 	}
 

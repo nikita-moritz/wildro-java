@@ -6,6 +6,7 @@ import { Highlighted } from "@/components/highlighted";
 import { LogoMark } from "@/components/logo-mark";
 import { PriceBadge } from "@/components/price-badge";
 import { CoverThumb } from "@/components/cover-thumb";
+import { TestBadge } from "@/components/test-badge";
 import { defaultCover } from "@/lib/covers";
 import type { Dictionary } from "@/lib/dictionaries";
 import type { EventCard } from "@/lib/events-api";
@@ -32,6 +33,9 @@ export interface EventCardText {
   /** Which kind of event it is (SPEC.md §18.2): organised here, or found at a source. */
   ownBadge: string;
   sourceBadge: string;
+  /** The "Test" badge and what it means. */
+  testBadge: string;
+  testHint: string;
 }
 
 export function eventCardText(t: Dictionary): EventCardText {
@@ -45,6 +49,8 @@ export function eventCardText(t: Dictionary): EventCardText {
     stockPhotoShort: t.event.stockPhotoShort,
     ownBadge: t.event.ownBadge,
     sourceBadge: t.event.sourceBadge,
+    testBadge: t.testEntry.badge,
+    testHint: t.testEntry.event,
   };
 }
 
@@ -95,6 +101,7 @@ export function EventListItem({
         </h3>
 
         <div className="mb-2.5 flex flex-wrap gap-1.5">
+          {event.test && <TestBadge label={text.testBadge} hint={text.testHint} />}
           <span className="flex items-center gap-1 rounded-full border bg-muted/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
             <ActivityIcon className="h-2.5 w-2.5" />
             {text.activity[event.activityType]}
