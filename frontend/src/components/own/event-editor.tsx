@@ -358,6 +358,7 @@ export function EventEditor({
               setLongitude(String(lng));
             }}
             label={own.pickOnMap}
+            unsupported={own.pickNoWebgl}
           />
         )}
       </fieldset>

@@ -14,6 +14,7 @@ import { defaultCover } from "@/lib/covers";
 import type { PointsPage } from "@/lib/events-api";
 import { formatShortDate, formatShortSpan, formatTime } from "@/lib/format";
 import { MAP_STYLE } from "@/lib/map-style";
+import { webglSupported } from "@/lib/webgl";
 import type { Locale } from "@/lib/locales";
 import { PriceBadge } from "@/components/price-badge";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,9 @@ export interface MapText {
   noMatch: string;
   activityLabels: Record<ActivityType, string>;
   priceLabels: { free: string; paid: string };
+  /** Shown in place of the map when the browser has no WebGL. */
+  noWebgl: string;
+  noWebglLink: string;
 }
 
 type Point = PointsPage["items"][number];
@@ -48,6 +52,9 @@ type Status = "loading" | "ready" | "empty" | "truncated" | "error";
 
 /** The Aachen region, where the first sources are, as the working version starts. */
 const DEFAULT_VIEW = { center: [6.4, 50.55] as [number, number], zoom: 8.5 };
+
+/** What the list asks for when there is no map to say what is in view: about one screen around the default view. */
+const FALLBACK_BOUNDS = { south: 49.8, west: 5.2, north: 51.3, east: 7.6 };
 
 /** Pans come in bursts; ask once the map has settled. */
 const DEBOUNCE_MS = 250;
@@ -158,6 +165,7 @@ export default function EventMap({
   locale,
   filterQuery,
   eventHref,
+  feedHref,
   accessToken,
   t,
   filters,
@@ -166,6 +174,8 @@ export default function EventMap({
   filterQuery: string;
   /** Where a marker leads, with {slug} as the placeholder; built from routes.ts on the server. */
   eventHref: string;
+  /** The event feed, offered where the map cannot be shown. */
+  feedHref: string;
   /** Mapbox's public token, restricted to this site's addresses in the Mapbox account. */
   accessToken: string;
   t: MapText;
@@ -187,17 +197,59 @@ export default function EventMap({
   const filterRef = useRef(filterQuery);
   const reloadRef = useRef<(() => void) | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  // No WebGL, or the engine failed to start: the list carries on without the map.
+  const [mapFailed, setMapFailed] = useState(false);
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === "dark";
 
   const hrefOf = (slug: string) => eventHref.replace("{slug}", encodeURIComponent(slug));
 
+  /** The list without a map: the default view's surroundings stand in for what is in view. */
+  function listWithoutMap() {
+    const controller = new AbortController();
+    async function load(refresh = false) {
+      if (refresh) {
+        setRefreshing(true);
+      }
+      const params = new URLSearchParams(filterRef.current);
+      params.set("locale", locale);
+      params.set("south", String(FALLBACK_BOUNDS.south));
+      params.set("west", String(FALLBACK_BOUNDS.west));
+      params.set("north", String(FALLBACK_BOUNDS.north));
+      params.set("east", String(FALLBACK_BOUNDS.east));
+      try {
+        const response = await fetch(`/api/points?${params}`, { signal: controller.signal });
+        if (!response.ok) {
+          setStatus("error");
+        } else {
+          const page: PointsPage = await response.json();
+          setPoints(page.items);
+          setStatus(page.items.length === 0 ? "empty" : page.truncated ? "truncated" : "ready");
+        }
+        setRefreshing(false);
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          setStatus("error");
+          setRefreshing(false);
+        }
+      }
+    }
+    reloadRef.current = () => load(true);
+    void load();
+    return () => {
+      controller.abort();
+      reloadRef.current = null;
+    };
+  }
+
   useEffect(() => {
     if (!container.current) {
       return;
     }
-    const map = new MapboxMap({
-      container: container.current,
+    const element = container.current;
+    const createMap = () =>
+      new MapboxMap({
+      container: element,
       accessToken,
       style: dark ? MAP_STYLE.dark : MAP_STYLE.light,
       language: locale,
@@ -212,7 +264,22 @@ export default function EventMap({
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
-    });
+      });
+
+    // The engine can refuse to start although the check passed (style, token, a lost
+    // context); that must not take the page down, since the list does not need the map.
+    let created: MapboxMap | null = null;
+    try {
+      created = webglSupported() ? createMap() : null;
+    } catch {
+      created = null;
+    }
+    if (!created) {
+      setMapFailed(true);
+      return listWithoutMap();
+    }
+    setMapFailed(false);
+    const map = created;
     mapRef.current = map;
     map.touchZoomRotate.disableRotation();
     map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
@@ -372,6 +439,16 @@ export default function EventMap({
         <div className="absolute inset-0">
           <div ref={container} className="h-full w-full" />
         </div>
+        {mapFailed && (
+          <div role="status" className="absolute inset-0 flex items-center justify-center bg-muted p-6 text-center md:pl-[26rem]">
+            <p className="max-w-sm text-sm text-muted-foreground">
+              {t.noWebgl}{" "}
+              <Link href={feedHref} className="font-medium text-primary underline-offset-2 hover:underline">
+                {t.noWebglLink}
+              </Link>
+            </p>
+          </div>
+        )}
       </div>
 
       <section
