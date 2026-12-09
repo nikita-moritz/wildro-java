@@ -1,4 +1,4 @@
-import { ArrowRight, Calendar, Footprints, MapPin, Mountain, Navigation } from "lucide-react";
+import { Calendar, Footprints, MapPin, Mountain, Navigation } from "lucide-react";
 import Link from "next/link";
 
 import { ACTIVITY_ICON, DIFFICULTY_STYLE } from "@/components/activity";
@@ -10,7 +10,7 @@ import { TestBadge } from "@/components/test-badge";
 import { defaultCover } from "@/lib/covers";
 import type { Dictionary } from "@/lib/dictionaries";
 import type { EventCard } from "@/lib/events-api";
-import { formatMediumDate, formatNumber, formatShortDate, sameDay } from "@/lib/format";
+import { formatNumber, formatShortSpan } from "@/lib/format";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -84,7 +84,6 @@ export function EventListItem({
   words?: string[];
 }) {
   const ActivityIcon = ACTIVITY_ICON[event.activityType];
-  const spansDays = event.endsAt !== null && !sameDay(event.startsAt, event.endsAt);
 
   return (
     <li
@@ -121,15 +120,8 @@ export function EventListItem({
         </div>
 
         <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2 tiles:grid-cols-1">
-          <Fact icon={Calendar}>
-            {formatMediumDate(event.startsAt, locale)}
-            {spansDays && event.endsAt && (
-              <span className="text-muted-foreground/70">
-                {" "}
-                <ArrowRight className="inline h-3 w-3" /> {formatShortDate(event.endsAt, locale)}
-              </span>
-            )}
-          </Fact>
+          {/* The same line as the rows beside the map: weekday, date and time, in Berlin time. */}
+          <Fact icon={Calendar}>{formatShortSpan(event.startsAt, event.endsAt, locale)}</Fact>
           {/* Two lines, then an ellipsis: a meeting point with its street is often longer than half a row. */}
           <Fact icon={MapPin} lines={2} title={event.placeName}>
             <Highlighted text={event.placeName} words={words} />

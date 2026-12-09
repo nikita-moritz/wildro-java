@@ -71,7 +71,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
 
   return (
     <>
-      <main className="flex-1">
+      <main className="relative flex-1">
         {/* Tiles use the whole width of the screen (owner's call, 2026-11-03); the list keeps its column. */}
         <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none">
           {/* For search engines and screen readers only: the page shows the list straight away (owner's call, 2026-11-23). */}
@@ -119,12 +119,18 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             floats as on the map (§ 5 DDG). Before the list in the markup, so the Tab
             key reaches it: after it, a growing list would keep it out of reach.
           */}
-          <LegalIsland
-            locale={locale}
-            t={t}
-            // Beside the column only where there is room for it; narrower screens have the links in the menu.
-            className="legal-island fixed bottom-3 left-3 z-30 hidden lg:flex lg:flex-col lg:gap-1 xl:flex-row xl:gap-4"
-          />
+          <div
+            // Beside the column from xl on, in the margin the column leaves free: the box is the height of
+            // the page and the island sticks to the bottom of the screen inside it, so it never reaches the
+            // footer. Tiles fill the margin, and below xl there is none: the island is a row in the page.
+            className="hidden lg:block xl:pointer-events-none xl:absolute xl:inset-y-0 xl:left-3 xl:z-30 xl:flex xl:flex-col xl:justify-end tiles-chosen:xl:pointer-events-auto tiles-chosen:xl:static tiles-chosen:xl:block"
+          >
+            <LegalIsland
+              locale={locale}
+              t={t}
+              className="legal-island flex-wrap gap-x-4 gap-y-1 xl:pointer-events-auto xl:sticky xl:bottom-3 xl:flex-col xl:gap-1 tiles-chosen:xl:static tiles-chosen:xl:flex-row tiles-chosen:xl:gap-x-4"
+            />
+          </div>
 
           {page > 1 && (
             <FeedPageLink href={routes.feed(locale, page - 1, filterQuery)} rel="prev" className="self-start">

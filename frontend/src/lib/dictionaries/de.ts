@@ -58,7 +58,7 @@ export const de: Dictionary = {
       "Alle kommenden Wanderungen und Outdoor-Events in NRW, der Eifel, Belgien und den Niederlanden, nach Datum sortiert. Suchen, filtern und mitwandern.",
     empty: "Gerade stehen keine Events an. Schau bald wieder vorbei.",
     filteredEmpty: "Nichts gefunden. Anderes Wort versuchen oder Filter zurücksetzen.",
-    search: { label: "Events durchsuchen", placeholder: "Name, Veranstalter oder Ort", clear: "Suche löschen" },
+    search: { label: "Events durchsuchen", placeholder: "Name, Veranstalter, Ort", clear: "Suche löschen" },
     pageTitle: (page) => `Wandertermine in NRW, Eifel, Belgien, NL: Seite ${page}`,
     previous: "Frühere Events",
     next: "Weitere Events",
