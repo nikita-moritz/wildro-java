@@ -104,6 +104,8 @@ export const en: Dictionary = {
     search: "Search events",
     noMatch: "No event matches the search.",
     unavailable: "The map is not available right now.",
+    noWebgl: "The map can't be shown in this browser because WebGL is not available. The events are still in the list.",
+    noWebglLink: "Go to the event feed",
     consentTitle: "Load the map",
     consentBody:
       "The map is provided by Mapbox. Loading it sends your IP address and usage data to Mapbox in the United States. Your choice is remembered on this device.",
@@ -276,6 +278,7 @@ export const en: Dictionary = {
     longitude: "Longitude",
     useMyLocation: "Use my location",
     pickOnMap: "Load the map to pick",
+    pickNoWebgl: "The map can't be shown in this browser (WebGL is not available). Enter the coordinates instead.",
     fieldDistance: "Distance in km (optional)",
     fieldElevation: "Elevation gain in m (optional)",
     fieldPrice: "Price in euros",

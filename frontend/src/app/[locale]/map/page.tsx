@@ -70,6 +70,7 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
               locale={locale}
               filterQuery={filterToParams(filter).toString()}
               eventHref={routes.event(locale, "{slug}")}
+              feedHref={routes.feed(locale)}
               accessToken={accessToken}
               filters={
                 <FiltersPanel
@@ -92,6 +93,8 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
                 noMatch: t.map.noMatch,
                 activityLabels: t.activity,
                 priceLabels: t.price,
+                noWebgl: t.map.noWebgl,
+                noWebglLink: t.map.noWebglLink,
               }}
             />
           </MapConsent>

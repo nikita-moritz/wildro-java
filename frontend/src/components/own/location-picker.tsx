@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { MAP_STYLE } from "@/lib/map-style";
+import { webglSupported } from "@/lib/webgl";
 
 /**
  * Picks the starting point by a click on the map. Mapbox loads only after the
@@ -20,14 +21,18 @@ export function LocationPicker({
   longitude,
   onPick,
   label,
+  unsupported,
 }: {
   accessToken: string;
   latitude: number | null;
   longitude: number | null;
   onPick: (latitude: number, longitude: number) => void;
   label: string;
+  /** Said in place of the map when the browser has no WebGL; the coordinates can still be typed. */
+  unsupported: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapboxMap | null>(null);
   const marker = useRef<Marker | null>(null);
@@ -47,14 +52,24 @@ export function LocationPicker({
       if (cancelled || !container.current) {
         return;
       }
+      if (!webglSupported()) {
+        setFailed(true);
+        return;
+      }
       const start: [number, number] = longitude !== null && latitude !== null ? [longitude, latitude] : [6.0839, 50.7753];
-      const created = new Map({
+      let created: MapboxMap;
+      try {
+        created = new Map({
         container: container.current,
         accessToken,
         style: resolvedTheme === "dark" ? MAP_STYLE.dark : MAP_STYLE.light,
         center: start,
         zoom: latitude !== null ? 12 : 8,
-      });
+        });
+      } catch {
+        setFailed(true);
+        return;
+      }
       created.addControl(new NavigationControl({ showCompass: false }));
       if (latitude !== null && longitude !== null) {
         marker.current = new Marker({ color: "#0d874a" }).setLngLat(start).addTo(created);
@@ -75,6 +90,13 @@ export function LocationPicker({
 
   useEffect(() => () => map.current?.remove(), []);
 
+  if (failed) {
+    return (
+      <p role="status" className="rounded-xl border bg-muted p-4 text-sm text-muted-foreground">
+        {unsupported}
+      </p>
+    );
+  }
   if (!open) {
     return (
       <Button type="button" variant="outline" className="h-11 self-start" onClick={() => setOpen(true)}>

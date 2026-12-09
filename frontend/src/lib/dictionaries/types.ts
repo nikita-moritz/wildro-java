@@ -114,6 +114,8 @@ export interface Dictionary {
     search: string;
     noMatch: string;
     unavailable: string;
+    noWebgl: string;
+    noWebglLink: string;
     consentTitle: string;
     consentBody: string;
     consentButton: string;
@@ -271,6 +273,7 @@ export interface Dictionary {
     longitude: string;
     useMyLocation: string;
     pickOnMap: string;
+    pickNoWebgl: string;
     fieldDistance: string;
     fieldElevation: string;
     fieldPrice: string;

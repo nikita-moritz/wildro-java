@@ -104,6 +104,8 @@ export const de: Dictionary = {
     search: "Events durchsuchen",
     noMatch: "Kein Event passt zur Suche.",
     unavailable: "Die Karte ist gerade nicht verfügbar.",
+    noWebgl: "Die Karte kann in diesem Browser nicht angezeigt werden, weil WebGL fehlt. Die Events findest du trotzdem in der Liste.",
+    noWebglLink: "Zur Event-Liste",
     consentTitle: "Karte laden",
     consentBody:
       "Die Karte kommt von Mapbox. Wenn du sie lädst, werden deine IP-Adresse und Nutzungsdaten an Mapbox in den USA übertragen. Deine Wahl merken wir uns auf diesem Gerät.",
@@ -276,6 +278,7 @@ export const de: Dictionary = {
     longitude: "Längengrad",
     useMyLocation: "Meinen Standort verwenden",
     pickOnMap: "Karte zum Auswählen laden",
+    pickNoWebgl: "Die Karte kann in diesem Browser nicht angezeigt werden (WebGL fehlt). Trage die Koordinaten ein.",
     fieldDistance: "Strecke in km (optional)",
     fieldElevation: "Höhenmeter (optional)",
     fieldPrice: "Preis in Euro",
