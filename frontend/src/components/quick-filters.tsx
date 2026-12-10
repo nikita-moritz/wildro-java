@@ -8,6 +8,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { MAX_RADIUS_KM, RADIUS_STEP_KM } from "@/lib/feed-filter";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
+import { FEED_UPDATE } from "@/lib/list-transition";
 
 /** The radius wheel: every 5 km (owner's call, 2026-12-10), up to the service's limit. */
 const RADII = Array.from({ length: MAX_RADIUS_KM / RADIUS_STEP_KM }, (_, i) => (i + 1) * RADIUS_STEP_KM);
@@ -127,7 +128,7 @@ export function QuickFilters({
 
   function go(next: URLSearchParams) {
     const query = next.toString();
-    router.replace(query ? `${base}?${query}` : base, { scroll: false });
+    router.replace(query ? `${base}?${query}` : base, { scroll: false, transitionTypes: [FEED_UPDATE] });
   }
 
   function setType(value: string | null) {

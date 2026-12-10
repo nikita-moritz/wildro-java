@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { DEFAULT_RADIUS_KM, QuickFilters, type QuickFilterText } from "@/components/quick-filters";
 import { roundCoordinate } from "@/lib/feed-filter";
+import { FEED_UPDATE } from "@/lib/list-transition";
 
 /** The wheel turns step by step; the list reloads once it rests this long. */
 const SETTLE_MS = 400;
@@ -38,7 +39,7 @@ export function FeedQuickFilters({
     const next = new URLSearchParams(filterQuery);
     change(next);
     const query = next.toString();
-    router.replace(query ? `${action}?${query}` : action, { scroll: false });
+    router.replace(query ? `${action}?${query}` : action, { scroll: false, transitionTypes: [FEED_UPDATE] });
   }
 
   return (

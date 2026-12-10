@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
 import { MAX_QUERY_LENGTH } from "@/lib/feed-filter";
+import { FEED_UPDATE } from "@/lib/list-transition";
 
 export interface SearchText {
   label: string;
@@ -57,7 +58,7 @@ export function SearchBox({
       params.set("q", trimmed);
     }
     const search = params.toString();
-    startTransition(() => router.replace(search ? `${action}?${search}` : action, { scroll: false }));
+    startTransition(() => router.replace(search ? `${action}?${search}` : action, { scroll: false, transitionTypes: [FEED_UPDATE] }));
   }
 
   useEffect(() => {

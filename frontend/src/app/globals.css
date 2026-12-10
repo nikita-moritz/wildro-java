@@ -423,6 +423,36 @@
   object-position: top left;
 }
 
+/*
+  Applying a filter, a quick chip or a search on the events page (FEED_UPDATE in
+  lib/list-transition.ts): the cards still in the results move to their new
+  places inside the events box, clipped to it, so none flies over the filters;
+  the cards gone fade out where they were, the new ones come in with fade-up.
+*/
+:root:active-view-transition-type(feed-update) [data-feed] > li {
+  view-transition-group: nearest;
+}
+
+::view-transition-group(feed-scroller) {
+  overflow: clip;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(.feed-move) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(.feed-move),
+::view-transition-new(.feed-move) {
+  animation-duration: 0.3s;
+}
+
+::view-transition-old(.feed-out) {
+  animation: list-fade-out 0.2s ease-out both;
+}
+
 /* The header above every sliding or fading page. */
 ::view-transition-group(site-header) {
   z-index: 50;

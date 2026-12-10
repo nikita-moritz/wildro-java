@@ -12,6 +12,7 @@ import { EMPTY_FILTER, PRICE_CHOICES, RADIUS_OPTIONS_KM, filterToParams, roundCo
 import type { Locale } from "@/lib/locales";
 import { ACTIVITY_TYPES, DIFFICULTIES, type ActivityType, type Difficulty } from "@/lib/vocabulary";
 import { cn } from "@/lib/utils";
+import { FEED_UPDATE } from "@/lib/list-transition";
 
 /**
  * The working version's Filters button and panel, on the list and on the map.
@@ -122,7 +123,7 @@ export function FiltersPanel({
   }, [appliedKey]);
 
   function go(search: string) {
-    startTransition(() => router.push(search ? `${action}?${search}` : action, { scroll: false }));
+    startTransition(() => router.push(search ? `${action}?${search}` : action, { scroll: false, transitionTypes: [FEED_UPDATE] }));
   }
 
   /**

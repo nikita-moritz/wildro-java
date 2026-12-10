@@ -19,7 +19,7 @@ import { filterToParams, isEmptyFilter, parseFilter } from "@/lib/feed-filter";
 import { parseFeedPage } from "@/lib/feed-page";
 import { activeFilterCount, filtersText, quickFilterText } from "@/lib/filters-text";
 import { searchWords } from "@/lib/highlight";
-import { LIST_TRANSITION } from "@/lib/list-transition";
+import { FEED_SCROLLER, FEED_UPDATE, LIST_TRANSITION } from "@/lib/list-transition";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
@@ -140,6 +140,8 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             />
           </div>
 
+          {/* Applying a filter, the moving cards stay inside this box (globals.css, feed-update). */}
+          <ViewTransition name={FEED_SCROLLER} default="none" update={{ [FEED_UPDATE]: "feed-scroller", default: "none" }}>
           <div data-feed-scroller className="flex flex-col gap-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-4">
             {/*
               No footer under a list that keeps growing (owner's call, 2026-12-10): the
@@ -160,7 +162,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
               </p>
             ) : (
               <FeedList
-                key={`${filterQuery}:${page}`}
+                key={page}
                 locale={locale}
                 initialItems={feed.items}
                 page={page}
@@ -172,6 +174,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
               />
             )}
           </div>
+          </ViewTransition>
         </div>
         </ViewTransition>
       </main>

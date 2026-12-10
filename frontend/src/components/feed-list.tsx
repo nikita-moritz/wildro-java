@@ -1,12 +1,13 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 
 import { EventListItem, type EventCardText } from "@/components/event-list-item";
 import { FeedPageLink } from "@/components/feed-pagination";
 import { Button } from "@/components/ui/button";
 import type { EventCard } from "@/lib/events-api";
+import { FEED_UPDATE } from "@/lib/list-transition";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { useMounted } from "@/lib/use-mounted";
@@ -41,8 +42,11 @@ type Status = "idle" | "loading" | "failed";
  * state, scroll position included, when they come back from an event
  * (Activity, see node_modules/next/dist/docs, "Preserving UI state").
  *
- * The page keys this component by filter and page, so a new search or filter
- * starts over from its first page.
+ * A new search or filter starts over from its first page, but the cards stay
+ * mounted: the ones still in the results move to their new places, the ones
+ * gone fade out and the new ones fade in (FEED_UPDATE, owner's call,
+ * 2026-12-10), instead of the whole list blinking in again. The page keys this
+ * component by page only.
  */
 export function FeedList({
   locale,
@@ -72,6 +76,18 @@ export function FeedList({
   const [status, setStatus] = useState<Status>("idle");
   const inFlight = useRef(false);
   const sentinel = useRef<HTMLDivElement>(null);
+  // The filter the pages shown belong to; a page answered for an older one is dropped.
+  const [shownQuery, setShownQuery] = useState(query);
+  const currentQuery = useRef(query);
+  if (shownQuery !== query) {
+    setShownQuery(query);
+    setPages([initialItems]);
+    setNext(hasNext ? page + 1 : null);
+    setStatus("idle");
+  }
+  useEffect(() => {
+    currentQuery.current = query;
+  }, [query]);
 
   const load = useCallback(async () => {
     if (next === null || inFlight.current) {
@@ -94,6 +110,9 @@ export function FeedList({
         throw new Error(`the feed answered ${response.status}`);
       }
       const more = (await response.json()) as FeedChunk;
+      if (currentQuery.current !== query) {
+        return;
+      }
       // An event that passed while the list was open moves the pages up by one,
       // so the next page can repeat the last one shown; it is shown once.
       setPages((shown) => {
@@ -141,7 +160,17 @@ export function FeedList({
       >
         {pages.map((items) =>
           items.map((event, index) => (
-            <EventListItem key={event.slug} event={event} locale={locale} text={text} index={index} words={words} />
+            // Named only while a filter applies: no other transition moves the cards one by one.
+            // New cards are not named and come in with their own fade (fade-up).
+            <ViewTransition
+              key={event.slug}
+              name={`feed-${event.slug}`}
+              default="none"
+              update={{ [FEED_UPDATE]: "feed-move", default: "none" }}
+              exit={{ [FEED_UPDATE]: "feed-out", default: "none" }}
+            >
+              <EventListItem event={event} locale={locale} text={text} index={index} words={words} />
+            </ViewTransition>
           )),
         )}
       </ul>
