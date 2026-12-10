@@ -433,7 +433,7 @@ export default function EventMap({
         [lon - dLon, lat - dLat],
         [lon + dLon, lat + dLat],
       ],
-      { padding: 24, duration: 800 },
+      { padding: 24, duration: 400 },
     );
   }
 

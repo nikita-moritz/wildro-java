@@ -7,8 +7,8 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
 
-/** The radius choices on the map: every 5 km up to 100, a list that scrolls (owner's call, 2026-12-10). */
-export const MAP_RADII_KM = Array.from({ length: 20 }, (_, i) => (i + 1) * 5);
+/** The radius on the map: a slider in 5 km steps (owner's call, 2026-12-10). */
+const RADIUS = { min: 5, max: 100, step: 5, first: 25 } as const;
 
 export type DatePreset = "today" | "week" | "month";
 
@@ -80,7 +80,9 @@ export function MapQuickFilters({
   const types = params.getAll("type");
   const date = presetOf(params.get("from"), params.get("to"));
   const [location, setLocation] = useState<"idle" | "locating" | "denied">("idle");
-  const [radius, setRadius] = useState("");
+  const [here, setHere] = useState<{ lat: number; lon: number } | null>(null);
+  const [radius, setRadius] = useState<number | null>(null);
+  const [sliderOpen, setSliderOpen] = useState(false);
 
   function go(next: URLSearchParams) {
     const query = next.toString();
@@ -108,9 +110,14 @@ export function MapQuickFilters({
     go(next);
   }
 
-  function chooseRadius(value: string) {
-    setRadius(value);
-    if (!value) {
+  /** The chip: opens the slider, asking for the visitor's position the first time. */
+  function toggleRadius() {
+    if (sliderOpen) {
+      setSliderOpen(false);
+      return;
+    }
+    setSliderOpen(true);
+    if (here) {
       return;
     }
     if (!("geolocation" in navigator)) {
@@ -120,15 +127,25 @@ export function MapQuickFilters({
     setLocation("locating");
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        const found = { lat: position.coords.latitude, lon: position.coords.longitude };
         setLocation("idle");
-        onNear(position.coords.latitude, position.coords.longitude, Number(value));
+        setHere(found);
+        setRadius(RADIUS.first);
+        onNear(found.lat, found.lon, RADIUS.first);
       },
       () => {
         setLocation("denied");
-        setRadius("");
+        setSliderOpen(false);
       },
       { maximumAge: 300_000, timeout: 10_000 },
     );
+  }
+
+  function slide(km: number) {
+    setRadius(km);
+    if (here) {
+      onNear(here.lat, here.lon, km);
+    }
   }
 
   return (
@@ -157,20 +174,31 @@ export function MapQuickFilters({
           </option>
         )}
       </Chip>
-      <Chip
-        label={location === "locating" ? t.locating : t.radius}
+      <button
+        type="button"
+        onClick={toggleRadius}
+        aria-expanded={sliderOpen}
         title={location === "denied" ? t.locationDenied : undefined}
-        active={radius !== ""}
-        value={radius}
-        onChange={chooseRadius}
+        className={cn(CHIP, "inline-flex items-center gap-1.5 pr-2.5", radius !== null && ACTIVE)}
       >
-        <option value="">{location === "locating" ? t.locating : t.radius}</option>
-        {MAP_RADII_KM.map((km) => (
-          <option key={km} value={String(km)}>
-            {km} km
-          </option>
-        ))}
-      </Chip>
+        {location === "locating" ? t.locating : radius !== null ? `${radius} km` : t.radius}
+        <ChevronDown className={cn("h-3.5 w-3.5 opacity-60 transition-transform", sliderOpen && "rotate-180")} />
+      </button>
+      {sliderOpen && here && radius !== null && (
+        <label className="flex w-full items-center gap-3 rounded-full border bg-background px-4">
+          <span className="sr-only">{t.radius}</span>
+          <input
+            type="range"
+            min={RADIUS.min}
+            max={RADIUS.max}
+            step={RADIUS.step}
+            value={radius}
+            onChange={(event) => slide(Number(event.target.value))}
+            className="h-11 min-w-0 flex-1 cursor-pointer accent-primary md:h-9"
+          />
+          <output className="w-14 shrink-0 text-right text-sm font-medium tabular-nums">{radius} km</output>
+        </label>
+      )}
       {location === "denied" && (
         <p role="status" className="w-full text-xs text-muted-foreground">
           {t.locationDenied}
@@ -179,6 +207,10 @@ export function MapQuickFilters({
     </div>
   );
 }
+
+const CHIP =
+  "h-11 cursor-pointer rounded-full border bg-background pl-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none md:h-9";
+const ACTIVE = "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15";
 
 /**
  * A chip that opens a list: a native select, so phones show their own picker
@@ -206,10 +238,7 @@ function Chip({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={cn(
-          "h-11 cursor-pointer appearance-none rounded-full border bg-background pr-7 pl-3 text-sm field-sizing-content font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none md:h-9",
-          active && "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15",
-        )}
+        className={cn(CHIP, "appearance-none pr-7 field-sizing-content", active && ACTIVE)}
       >
         {children}
       </select>
