@@ -118,6 +118,8 @@ export interface Dictionary {
     unavailable: string;
     noWebgl: string;
     noWebglLink: string;
+    /** The buttons on the map (owner's call, 2026-12-10): zoom, the visitor's location, the layer. */
+    controls: MapControlsText;
     consentTitle: string;
     consentBody: string;
     consentButton: string;
@@ -462,4 +464,14 @@ export interface Dictionary {
     logoUpload: string;
     logoRemove: string;
   };
+}
+
+/** Mapbox reads these as its own labels; the layer names name the layer the button switches to. */
+export interface MapControlsText {
+  zoomIn: string;
+  zoomOut: string;
+  locate: string;
+  locateUnavailable: string;
+  standard: string;
+  satellite: string;
 }

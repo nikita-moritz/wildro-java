@@ -107,6 +107,7 @@ export const en: Dictionary = {
     unavailable: "The map is not available right now.",
     noWebgl: "The map can't be shown in this browser because WebGL is not available. The events are still in the list.",
     noWebglLink: "Go to the event feed",
+    controls: { zoomIn: "Zoom in", zoomOut: "Zoom out", locate: "Show my location", locateUnavailable: "Location not available", standard: "Map", satellite: "Satellite" },
     consentTitle: "Load the map",
     consentBody:
       "The map is provided by Mapbox. Loading it sends your IP address and usage data to Mapbox in the United States. Your choice is remembered on this device.",

@@ -1,5 +1,16 @@
-/** Mapbox styles of every map on the site, light and dark, written once. */
-export const MAP_STYLE = { light: "mapbox://styles/mapbox/outdoors-v12", dark: "mapbox://styles/mapbox/dark-v11" } as const;
+/** Mapbox styles of every map on the site, light and dark, written once; the event map also offers the satellite picture. */
+export const MAP_STYLE = {
+  light: "mapbox://styles/mapbox/outdoors-v12",
+  dark: "mapbox://styles/mapbox/dark-v11",
+  satellite: "mapbox://styles/mapbox/satellite-streets-v12",
+} as const;
+
+/** The event map's layers (owner's call, 2026-12-10): the map in the site's theme, or the satellite picture with roads and names. */
+export type MapLayer = "standard" | "satellite";
+
+export function styleOf(layer: MapLayer, dark: boolean): string {
+  return layer === "satellite" ? MAP_STYLE.satellite : dark ? MAP_STYLE.dark : MAP_STYLE.light;
+}
 
 export interface MapView {
   center: [number, number];

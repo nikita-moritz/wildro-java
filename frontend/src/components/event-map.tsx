@@ -2,8 +2,16 @@
 
 import "mapbox-gl/dist/mapbox-gl.css";
 
-import { Map as MapboxMap, NavigationControl, Popup, type GeoJSONSource, type LngLatLike } from "mapbox-gl";
-import { CalendarDays, ChevronUp, MapPin, Search } from "lucide-react";
+import {
+  GeolocateControl,
+  Map as MapboxMap,
+  NavigationControl,
+  Popup,
+  type GeoJSONSource,
+  type IControl,
+  type LngLatLike,
+} from "mapbox-gl";
+import { CalendarDays, ChevronUp, Map as MapIcon, MapPin, Satellite, Search } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { ViewTransition, useEffect, useRef, useState } from "react";
@@ -13,7 +21,8 @@ import { ACTIVITY_COLOR, ACTIVITY_ICON } from "@/components/activity";
 import { defaultCover } from "@/lib/covers";
 import type { PointsPage } from "@/lib/events-api";
 import { formatShortDate, formatShortSpan, formatTime } from "@/lib/format";
-import { DEFAULT_VIEW, MAP_STYLE, readMapView, saveMapView, type MapView } from "@/lib/map-style";
+import type { MapControlsText } from "@/lib/dictionaries/types";
+import { DEFAULT_VIEW, readMapView, saveMapView, styleOf, type MapLayer, type MapView } from "@/lib/map-style";
 import { webglSupported } from "@/lib/webgl";
 import type { Locale } from "@/lib/locales";
 import { QuickFilters, type QuickFilterText } from "@/components/quick-filters";
@@ -48,6 +57,45 @@ export interface MapText {
   /** Shown in place of the map when the browser has no WebGL. */
   noWebgl: string;
   noWebglLink: string;
+  controls: MapControlsText;
+}
+
+/**
+ * The layer button, above the zoom and location buttons: one press switches
+ * between the map and the satellite picture. It shows and names the layer it
+ * switches to.
+ */
+class LayerControl implements IControl {
+  private box = document.createElement("div");
+  private button = document.createElement("button");
+
+  constructor(
+    private text: MapControlsText,
+    private onSwitch: () => void,
+  ) {
+    this.box.className = "mapboxgl-ctrl mapboxgl-ctrl-group";
+    this.button.type = "button";
+    this.button.className = "map-layer-button";
+    this.button.addEventListener("click", () => this.onSwitch());
+    this.box.append(this.button);
+  }
+
+  show(layer: MapLayer) {
+    const next = layer === "satellite" ? this.text.standard : this.text.satellite;
+    const Icon = layer === "satellite" ? MapIcon : Satellite;
+    this.button.innerHTML = renderToStaticMarkup(<Icon size={16} strokeWidth={2} aria-hidden />);
+    this.button.title = next;
+    this.button.setAttribute("aria-label", next);
+    this.button.setAttribute("aria-pressed", String(layer === "satellite"));
+  }
+
+  onAdd() {
+    return this.box;
+  }
+
+  onRemove() {
+    this.box.remove();
+  }
 }
 
 type Point = PointsPage["items"][number];
@@ -229,6 +277,11 @@ export default function EventMap({
   const [mapFailed, setMapFailed] = useState(false);
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === "dark";
+  // Kept while the map lives (it stays across the map and the events page), not stored.
+  const [layer, setLayer] = useState<MapLayer>("standard");
+  const layerRef = useRef(layer);
+  const layerControl = useRef<LayerControl | null>(null);
+  const appliedStyle = useRef<string | null>(null);
 
   const hrefOf = (slug: string) => eventHref.replace("{slug}", encodeURIComponent(slug));
 
@@ -279,8 +332,14 @@ export default function EventMap({
       new MapboxMap({
       container: element,
       accessToken,
-      style: dark ? MAP_STYLE.dark : MAP_STYLE.light,
+      style: styleOf(layerRef.current, dark),
       language: locale,
+      locale: {
+        "NavigationControl.ZoomIn": t.controls.zoomIn,
+        "NavigationControl.ZoomOut": t.controls.zoomOut,
+        "GeolocateControl.FindMyLocation": t.controls.locate,
+        "GeolocateControl.LocationNotAvailable": t.controls.locateUnavailable,
+      },
       // The globe is the default; at the zooms an event search happens on it only costs frames.
       projection: "mercator",
       center: view.current.center,
@@ -310,9 +369,37 @@ export default function EventMap({
     const map = created;
     mapRef.current = map;
     map.touchZoomRotate.disableRotation();
+    appliedStyle.current = styleOf(layerRef.current, dark);
+    // Bottom up: zoom, then the visitor's location (a dot that follows them
+    // until they move the map), then the layer (owner's call, 2026-12-10).
+    // The location stays in the browser, as for "around me".
     map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
+    map.addControl(
+      new GeolocateControl({
+        positionOptions: { enableHighAccuracy: true },
+        trackUserLocation: true,
+        showUserHeading: true,
+        fitBoundsOptions: { maxZoom: 13 },
+      }),
+      "bottom-right",
+    );
+    const layers = new LayerControl(t.controls, () => setLayer((now) => (now === "satellite" ? "standard" : "satellite")));
+    layers.show(layerRef.current);
+    layerControl.current = layers;
+    map.addControl(layers, "bottom-right");
 
     const popup = new Popup({ offset: 20, maxWidth: "280px" });
+    // The markers last loaded: a new layer is a new style, which starts without
+    // the events' images, source and layers, so they are added again with these.
+    let shown = toFeatures([]);
+    async function decorate() {
+      await addMarkerImages(map);
+      if (!map.getSource(SOURCE)) {
+        addEventLayers(map, dark);
+      }
+      (map.getSource(SOURCE) as GeoJSONSource | undefined)?.setData(shown);
+    }
+    map.on("style.load", () => void decorate());
     let timer: ReturnType<typeof setTimeout> | undefined;
     let inFlight: AbortController | undefined;
 
@@ -341,7 +428,8 @@ export default function EventMap({
           return;
         }
         const page: PointsPage = await response.json();
-        (map.getSource(SOURCE) as GeoJSONSource | undefined)?.setData(toFeatures(page.items));
+        shown = toFeatures(page.items);
+        (map.getSource(SOURCE) as GeoJSONSource | undefined)?.setData(shown);
         setPoints(page.items);
         setStatus(page.items.length === 0 ? "empty" : page.truncated ? "truncated" : "ready");
         setRefreshing(false);
@@ -411,8 +499,7 @@ export default function EventMap({
     const arrow = () => (map.getCanvas().style.cursor = "");
 
     map.on("load", async () => {
-      await addMarkerImages(map);
-      addEventLayers(map, dark);
+      await decorate();
       map.on("click", "points", onPoint);
       map.on("click", "clusters", onCluster);
       for (const layer of ["points", "clusters"]) {
@@ -430,11 +517,24 @@ export default function EventMap({
       inFlight?.abort();
       reloadRef.current = null;
       mapRef.current = null;
+      layerControl.current = null;
       map.remove();
     };
     // hrefOf and t are rebuilt every render from the props listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale, eventHref, accessToken, dark, t.openEvent]);
+
+  // A new layer changes the style in place: the view and the markers stay.
+  useEffect(() => {
+    layerRef.current = layer;
+    layerControl.current?.show(layer);
+    const map = mapRef.current;
+    const style = styleOf(layer, dark);
+    if (map && appliedStyle.current !== style) {
+      appliedStyle.current = style;
+      map.setStyle(style);
+    }
+  }, [layer, dark]);
 
   // A new filter reloads the markers of the same view; the map itself stays.
   // Before the map has loaded there is nothing to reload: its first load reads the ref.

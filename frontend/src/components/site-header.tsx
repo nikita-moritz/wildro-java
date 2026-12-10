@@ -13,6 +13,7 @@ import type { Dictionary } from "@/lib/dictionaries";
 import { legalLinks } from "@/lib/footer-links";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
+import { useHoverMenu } from "@/lib/use-hover-menu";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 
@@ -276,24 +277,30 @@ const THEMES = [
   { value: "system", icon: Monitor },
 ] as const;
 
-/** Light, dark or as the device: a menu like the language one, the button shows what is set. */
+/**
+ * Light, dark or as the device: a menu like the language one, the button shows
+ * what is set. The list opens under a resting mouse; a press on the button
+ * steps to the next one, light, dark, device and round again (owner's call, 2026-12-10).
+ */
 function ThemeMenu({ t, align }: { t: HeaderText; align: "start" | "end" }) {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
   const current = THEMES.find((each) => each.value === (mounted ? theme : "system")) ?? THEMES[2];
   const Icon = current.icon;
   const label = `${t.nav.theme.toggle}: ${t.nav.theme[current.value]}`;
+  const menu = useHoverMenu(() => setTheme(THEMES[(THEMES.indexOf(current) + 1) % THEMES.length].value));
 
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu modal={false} open={menu.open} onOpenChange={menu.onOpenChange}>
       <DropdownMenuTrigger
+        {...menu.trigger}
         aria-label={label}
         title={label}
         className={cn(PILL, "w-11 cursor-pointer justify-center text-foreground hover:bg-muted data-[state=open]:bg-muted lg:w-10")}
       >
         <Icon className="h-4 w-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={align}>
+      <DropdownMenuContent align={align} {...menu.content}>
         {THEMES.map(({ value, icon: ItemIcon }) => (
           <DropdownMenuItem
             key={value}
