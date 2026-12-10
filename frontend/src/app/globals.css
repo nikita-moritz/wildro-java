@@ -324,14 +324,15 @@
 }
 
 /*
-  Between the header's sections (owner's call, 2026-12-10): the page comes in
-  from the side its section sits on in the header, the old one moves a little the
-  other way and fades. The header is outside the sliding part and stays put.
+  Between the header's sections (owner's call, 2026-12-10), as on Evolution
+  Space: a full push, the old page driving off one edge while the new one
+  arrives from the other, side by side, sideways only. The page's box does not
+  morph between the two pages' sizes (that moved it up and down); each picture
+  is pinned to the top and only slides. The header is its own layer and stays.
 */
 ::view-transition-group(.slide-from-left),
 ::view-transition-group(.slide-from-right) {
-  animation-duration: 460ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation: none;
 }
 
 ::view-transition-old(.slide-from-left),
@@ -340,26 +341,55 @@
 ::view-transition-new(.slide-from-right) {
   height: 100%;
   object-fit: none;
-  object-position: top;
+  object-position: top center;
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-fill-mode: both;
 }
 
 ::view-transition-new(.slide-from-right) {
-  animation: page-in-from-right 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-name: page-in-from-right;
 }
 
 ::view-transition-old(.slide-from-right) {
-  animation: page-out-to-left 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-name: page-out-to-left;
 }
 
 ::view-transition-new(.slide-from-left) {
-  animation: page-in-from-left 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-name: page-in-from-left;
 }
 
 ::view-transition-old(.slide-from-left) {
-  animation: page-out-to-right 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-name: page-out-to-right;
 }
 
-/* From the screen's edge, whatever the width of the page's own column. */
+/* Whole screen widths, whatever the width of the page's own column; the slight fade hides the seam. */
+@keyframes page-in-from-right {
+  from {
+    translate: 100vw 0;
+  }
+}
+
+@keyframes page-in-from-left {
+  from {
+    translate: -100vw 0;
+  }
+}
+
+@keyframes page-out-to-left {
+  to {
+    opacity: 0.6;
+    translate: -100vw 0;
+  }
+}
+
+@keyframes page-out-to-right {
+  to {
+    opacity: 0.6;
+    translate: 100vw 0;
+  }
+}
+
 /* Into the map or the list: the old page leaves at once, the map fades in (the island follows, island-enter). */
 ::view-transition-old(.map-reveal) {
   animation: list-fade-out 180ms ease-out both;
@@ -372,32 +402,6 @@
 /* The header above every sliding or fading page. */
 ::view-transition-group(site-header) {
   z-index: 50;
-}
-
-@keyframes page-in-from-right {
-  from {
-    transform: translateX(100vw);
-  }
-}
-
-@keyframes page-in-from-left {
-  from {
-    transform: translateX(-100vw);
-  }
-}
-
-@keyframes page-out-to-left {
-  to {
-    transform: translateX(-25vw);
-    opacity: 0;
-  }
-}
-
-@keyframes page-out-to-right {
-  to {
-    transform: translateX(25vw);
-    opacity: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
