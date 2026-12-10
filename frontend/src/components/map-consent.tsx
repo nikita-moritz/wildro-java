@@ -29,10 +29,13 @@ type Choice = "unknown" | "asked" | "granted";
 export function MapConsent({
   privacyHref,
   t,
+  quiet = false,
   children,
 }: {
   privacyHref: string;
   t: MapConsentText;
+  /** Ask nothing and show nothing until the map is allowed: a map that is only a background. */
+  quiet?: boolean;
   children: React.ReactNode;
 }) {
   // "unknown" until the browser has been asked, so the server render and the
@@ -62,6 +65,9 @@ export function MapConsent({
 
   if (choice === "granted") {
     return <>{children}</>;
+  }
+  if (quiet) {
+    return null;
   }
   if (choice === "unknown") {
     return <div className="absolute inset-0 animate-pulse bg-muted" />;

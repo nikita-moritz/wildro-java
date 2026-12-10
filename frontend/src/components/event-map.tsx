@@ -13,7 +13,7 @@ import { ACTIVITY_COLOR, ACTIVITY_ICON } from "@/components/activity";
 import { defaultCover } from "@/lib/covers";
 import type { PointsPage } from "@/lib/events-api";
 import { formatShortDate, formatShortSpan, formatTime } from "@/lib/format";
-import { DEFAULT_VIEW, MAP_STYLE, saveMapView } from "@/lib/map-style";
+import { DEFAULT_VIEW, MAP_STYLE, readMapView, saveMapView, type MapView } from "@/lib/map-style";
 import { webglSupported } from "@/lib/webgl";
 import type { Locale } from "@/lib/locales";
 import { QuickFilters, type QuickFilterText } from "@/components/quick-filters";
@@ -185,6 +185,7 @@ export default function EventMap({
   accessToken,
   t,
   filters,
+  showList = true,
 }: {
   locale: Locale;
   filterQuery: string;
@@ -195,13 +196,19 @@ export default function EventMap({
   /** Mapbox's public token, restricted to this site's addresses in the Mapbox account. */
   accessToken: string;
   t: MapText;
-  /** The filter panel, rendered on the server and opened inside the list island. */
+  /** The filter panel, opened inside the list island. */
   filters?: React.ReactNode;
+  /** The list island; off behind the events list, where the map is only the backdrop. */
+  showList?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   // Survives the rebuild a theme change causes, so the visitor stays where they were.
-  const view = useRef(DEFAULT_VIEW);
+  // The tab's last view: the map opens where it was left, on the map page or behind the list.
+  const view = useRef<MapView>(DEFAULT_VIEW);
+  useEffect(() => {
+    view.current = readMapView();
+  }, []);
   const [points, setPoints] = useState<Point[]>([]);
   const [status, setStatus] = useState<Status>("loading");
   const [hovered, setHovered] = useState<string | null>(null);
@@ -517,6 +524,8 @@ export default function EventMap({
         )}
       </div>
 
+      {showList && (
+        <>
       {/* Going to the events list, this island grows into it over the map (globals.css, list-grow). */}
       <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
       <section
@@ -599,6 +608,8 @@ export default function EventMap({
         </div>
       </section>
       </ViewTransition>
+        </>
+      )}
     </div>
   );
 }

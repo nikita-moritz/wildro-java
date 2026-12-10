@@ -89,7 +89,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
               default: "none",
             }}
           >
-            {children}
+            {/*
+              One box under the header for every page, so a slide keeps each page at
+              its height: the map pulls itself up under the header, and pinned to its
+              top the page before it jumped up by the header's height.
+            */}
+            <div className="flex flex-1 flex-col">{children}</div>
           </ViewTransition>
         </ThemeProvider>
         <InstallPrompt t={t.install} icon={`${brand().icons}/icon-192.png`} />

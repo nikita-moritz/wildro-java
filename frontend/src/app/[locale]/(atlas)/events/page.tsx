@@ -11,7 +11,6 @@ import { FeedViewToggle } from "@/components/feed-view-toggle";
 import { FiltersPanel } from "@/components/filters-panel";
 import { FeedQuickFilters } from "@/components/feed-quick-filters";
 import { LegalIsland, PANEL_LEGAL_ISLAND } from "@/components/legal-island";
-import { MapBackdrop } from "@/components/map-backdrop";
 import { SearchBox } from "@/components/search-box";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/dictionaries";
@@ -21,7 +20,6 @@ import { parseFeedPage } from "@/lib/feed-page";
 import { activeFilterCount, filtersText, quickFilterText } from "@/lib/filters-text";
 import { searchWords } from "@/lib/highlight";
 import { LIST_TRANSITION } from "@/lib/list-transition";
-import { mapboxToken } from "@/lib/env";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
@@ -72,7 +70,6 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
   }
   const t = getDictionary(locale);
   const filterQuery = filterToParams(filter);
-  const token = mapboxToken();
 
   return (
     <>
@@ -84,7 +81,6 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
           the list's column, or the whole width for tiles; switching view unfolds
           it from one to the other.
         */}
-        {token && <MapBackdrop accessToken={token} />}
         {/* What the map's list island grows into (lib/list-transition.ts). */}
         <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
         {/*
