@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils";
  * the width where there is room beside the column; narrower screens have the
  * same links in the menu (site-header.tsx).
  */
-export const FLOATING_LEGAL_ISLAND = "legal-island fixed bottom-3 left-3 z-30 hidden lg:flex lg:flex-col lg:gap-1 xl:flex-row xl:gap-4";
+export const FLOATING_LEGAL_ISLAND =
+  "legal-island fixed bottom-3 left-3 z-30 hidden lg:flex lg:flex-col lg:gap-1 2xl:flex-row 2xl:gap-x-4";
 
 export function LegalIsland({
   locale,
@@ -36,5 +37,45 @@ export function LegalIsland({
         </Link>
       ))}
     </nav>
+  );
+}
+
+/**
+ * The island beside a page's column, for a page that has a footer the island
+ * must never cover (the events list, the groups). From xl on it sits in the
+ * margin: the box is the height of the page and the island sticks to the
+ * bottom of the screen inside it, so it stops above the footer. One row where
+ * the margin is wide enough (2xl), stacked where it is not. Below xl it is a row
+ * in the page; a page that wants it only in the margin hides the box there.
+ * The box's positioned ancestor must span the page's width, not its column.
+ */
+export function MarginLegalIsland({
+  locale,
+  t,
+  boxClassName,
+  className,
+}: {
+  locale: Locale;
+  t: Pick<Dictionary, "footer">;
+  boxClassName?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        // pb-3: where the box ends at the footer, the island keeps the same gap above it as from the screen edge.
+        "hidden lg:block xl:pointer-events-none xl:absolute xl:inset-y-0 xl:left-3 xl:z-30 xl:flex xl:flex-col xl:justify-end xl:pb-3",
+        boxClassName,
+      )}
+    >
+      <LegalIsland
+        locale={locale}
+        t={t}
+        className={cn(
+          "legal-island flex-wrap gap-x-4 gap-y-1 xl:pointer-events-auto xl:sticky xl:bottom-3 xl:flex-col xl:gap-1 2xl:flex-row 2xl:gap-x-4",
+          className,
+        )}
+      />
+    </div>
   );
 }
