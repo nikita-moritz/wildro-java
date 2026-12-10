@@ -92,7 +92,7 @@ export const ru: Dictionary = {
     apply: "Применить",
     reset: "Сбросить",
     close: "Закрыть",
-    quick: { someTypes: "Видов: {count}", today: "Сегодня", week: "Эта неделя", month: "Этот месяц", ownRange: "Свои даты" },
+    quick: { radius: "Радиус", someTypes: "Видов: {count}", today: "Сегодня", week: "Эта неделя", month: "Этот месяц", ownRange: "Свои даты" },
   },
   map: {
     title: "Карта",

@@ -87,7 +87,6 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
                 quick: {
                   type: t.filters.activity,
                   date: t.filters.dates,
-                  nearMe: t.filters.nearMe,
                   locating: t.filters.locating,
                   locationDenied: t.filters.locationDenied,
                   activityLabels: t.activity,

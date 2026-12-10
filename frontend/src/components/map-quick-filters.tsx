@@ -7,8 +7,8 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
 
-/** The near-me choices on the map, in km (owner's call, 2026-12-10). */
-export const MAP_RADII_KM = [15, 30, 60] as const;
+/** The radius choices on the map: every 5 km up to 100, a list that scrolls (owner's call, 2026-12-10). */
+export const MAP_RADII_KM = Array.from({ length: 20 }, (_, i) => (i + 1) * 5);
 
 export type DatePreset = "today" | "week" | "month";
 
@@ -22,7 +22,7 @@ export interface QuickFilterText {
   month: string;
   /** A range chosen in the full panel that is none of the three. */
   ownRange: string;
-  nearMe: string;
+  radius: string;
   locating: string;
   locationDenied: string;
   activityLabels: Record<ActivityType, string>;
@@ -59,9 +59,9 @@ function presetOf(from: string | null, to: string | null): DatePreset | "" | "ow
 }
 
 /**
- * Three chips over the map's list: type, date and near me. Type and date write
+ * Three chips over the map's list: type, date and radius. Type and date write
  * the same address parameters as the full filter panel, so the two never
- * disagree; near me moves the map instead, because the map already shows what
+ * disagree; the radius moves the map instead, because the map already shows what
  * lies in its view: the circle of the chosen radius around the visitor.
  */
 export function MapQuickFilters({
@@ -158,13 +158,13 @@ export function MapQuickFilters({
         )}
       </Chip>
       <Chip
-        label={location === "locating" ? t.locating : t.nearMe}
+        label={location === "locating" ? t.locating : t.radius}
         title={location === "denied" ? t.locationDenied : undefined}
         active={radius !== ""}
         value={radius}
         onChange={chooseRadius}
       >
-        <option value="">{t.nearMe}</option>
+        <option value="">{location === "locating" ? t.locating : t.radius}</option>
         {MAP_RADII_KM.map((km) => (
           <option key={km} value={String(km)}>
             {km} km
