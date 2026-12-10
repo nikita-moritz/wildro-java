@@ -5,19 +5,19 @@ import {
   Footprints,
   Leaf,
   Mountain,
-  SportShoe,
   Tent,
   TrendingUp,
   Waves,
   type LucideIcon,
 } from "lucide-react";
 
+import { SneakerIcon } from "@/components/sneaker-icon";
 import type { ActivityType, Difficulty } from "@/lib/vocabulary";
 
 /** One icon per activity, the set the working version uses; the trail run a running shoe (owner's call, 2026-12-10). */
 export const ACTIVITY_ICON: Record<ActivityType, LucideIcon> = {
   HIKING: Footprints,
-  TRAIL_RUN: SportShoe,
+  TRAIL_RUN: SneakerIcon,
   CYCLING: Bike,
   WATER: Waves,
   MOUNTAINEERING: Mountain,
