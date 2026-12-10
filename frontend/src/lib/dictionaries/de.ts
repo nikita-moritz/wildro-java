@@ -92,7 +92,7 @@ export const de: Dictionary = {
     apply: "Anwenden",
     reset: "Zurücksetzen",
     close: "Schließen",
-    quick: { radius: "Radius", someTypes: "{count} Typen", today: "Heute", week: "Diese Woche", month: "Dieser Monat", ownRange: "Eigener Zeitraum" },
+    quick: { options: "Auswahl", radius: "Radius", someTypes: "{count} Typen", today: "Heute", week: "Diese Woche", month: "Dieser Monat", ownRange: "Eigener Zeitraum" },
   },
   map: {
     title: "Karte",

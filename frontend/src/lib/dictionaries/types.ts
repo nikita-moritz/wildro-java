@@ -102,7 +102,7 @@ export interface Dictionary {
     reset: string;
     close: string;
     /** The map's quick chips (owner's call, 2026-12-10). {count}: types chosen in the full panel. */
-    quick: { radius: string; someTypes: string; today: string; week: string; month: string; ownRange: string };
+    quick: { options: string; radius: string; someTypes: string; today: string; week: string; month: string; ownRange: string };
   };
   map: {
     title: string;

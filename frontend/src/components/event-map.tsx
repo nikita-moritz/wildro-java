@@ -163,6 +163,20 @@ const samePlace = (a: Point, b: Point) =>
 
 const bySoonest = (a: Point, b: Point) => a.startsAt.localeCompare(b.startsAt);
 
+const KM_PER_DEGREE = 111.32;
+
+/** The largest circle round the centre that the map shows whole: half its shorter side, in km. */
+function radiusOf(map: MapboxMap): number | null {
+  const bounds = map.getBounds();
+  if (!bounds) {
+    return null;
+  }
+  const lat = map.getCenter().lat;
+  const northSouth = ((bounds.getNorth() - bounds.getSouth()) / 2) * KM_PER_DEGREE;
+  const eastWest = ((bounds.getEast() - bounds.getWest()) / 2) * KM_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+  return Math.min(northSouth, eastWest);
+}
+
 export default function EventMap({
   locale,
   filterQuery,
@@ -194,6 +208,10 @@ export default function EventMap({
   // Mobile only: the list starts as a bar under the map so the map gets the screen.
   const [listOpen, setListOpen] = useState(false);
   const [query, setQuery] = useState("");
+  // The radius of the circle the map shows; the quick filter's wheel starts from it.
+  const [viewRadius, setViewRadius] = useState<number | null>(null);
+  // The view before "around me", to go back to when the chip is switched off.
+  const before = useRef<{ center: [number, number]; zoom: number } | null>(null);
   // The filter is read at each load rather than rebuilding the map with it:
   // a rebuild blinks and is one more billed Mapbox load.
   const filterRef = useRef(filterQuery);
@@ -331,6 +349,7 @@ export default function EventMap({
     function schedule() {
       const center = map.getCenter();
       view.current = { center: [center.lng, center.lat], zoom: map.getZoom() };
+      setViewRadius(radiusOf(map));
       clearTimeout(timer);
       timer = setTimeout(load, DEBOUNCE_MS);
     }
@@ -393,6 +412,7 @@ export default function EventMap({
       }
       map.on("moveend", schedule);
       reloadRef.current = () => load(true);
+      setViewRadius(radiusOf(map));
       load();
     });
 
@@ -424,17 +444,44 @@ export default function EventMap({
     }
   }, [hovered]);
 
-  /** Near me: the map shows the circle of that radius around the visitor, and so its events. */
-  function showAround(lat: number, lon: number, radiusKm: number) {
-    const dLat = radiusKm / 111.32;
-    const dLon = radiusKm / (111.32 * Math.cos((lat * Math.PI) / 180));
+  /**
+   * The map shows the circle of that radius around a place, and so its events.
+   * No padding: the radius read back from the view is then the one set here.
+   */
+  function showCircle(lat: number, lon: number, radiusKm: number, duration: number) {
+    const dLat = radiusKm / KM_PER_DEGREE;
+    const dLon = radiusKm / (KM_PER_DEGREE * Math.cos((lat * Math.PI) / 180));
     mapRef.current?.fitBounds(
       [
         [lon - dLon, lat - dLat],
         [lon + dLon, lat + dLat],
       ],
-      { padding: 24, duration: 400 },
+      { padding: 0, duration },
     );
+  }
+
+  /** The wheel: the same centre, another radius; short, as it turns step by step. */
+  function zoomToRadius(radiusKm: number) {
+    const center = mapRef.current?.getCenter();
+    if (center) {
+      showCircle(center.lat, center.lng, radiusKm, 150);
+    }
+  }
+
+  function showAround(lat: number, lon: number, radiusKm: number) {
+    const map = mapRef.current;
+    if (map) {
+      const center = map.getCenter();
+      before.current = { center: [center.lng, center.lat], zoom: map.getZoom() };
+    }
+    showCircle(lat, lon, radiusKm, 400);
+  }
+
+  function goBack() {
+    if (before.current) {
+      mapRef.current?.easeTo({ ...before.current, duration: 400 });
+      before.current = null;
+    }
   }
 
   const notice = status === "empty" ? t.emptyView : status === "truncated" ? t.tooMany : null;
@@ -501,7 +548,14 @@ export default function EventMap({
             </label>
             {filters}
           </div>
-          <MapQuickFilters filterQuery={filterQuery} onNear={showAround} t={t.quick} />
+          <MapQuickFilters
+            filterQuery={filterQuery}
+            radius={viewRadius}
+            onRadius={zoomToRadius}
+            onAround={showAround}
+            onBack={goBack}
+            t={t.quick}
+          />
         <ul className={cn("flex flex-col gap-1 px-2 pb-2 transition-opacity duration-200", refreshing && "opacity-50")}>
           {shown.map((point) => (
             <li key={point.slug}>

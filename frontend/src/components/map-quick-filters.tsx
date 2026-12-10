@@ -1,16 +1,22 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
 
-/** The radius on the map: a slider in 5 km steps (owner's call, 2026-12-10). */
-const RADIUS = { min: 5, max: 100, step: 5, first: 25 } as const;
+/** The radius wheel: every 5 km (owner's call, 2026-12-10), up to a region's size. */
+const RADIUS_STEP = 5;
+const RADIUS_MAX = 300;
+const RADII = Array.from({ length: RADIUS_MAX / RADIUS_STEP }, (_, i) => (i + 1) * RADIUS_STEP);
+/** Hover opens a menu; leaving it closes after this, so the pointer can cross the gap. */
+const CLOSE_MS = 180;
 
 export type DatePreset = "today" | "week" | "month";
+type Menu = "type" | "date" | "radius";
 
 export interface QuickFilterText {
   type: string;
@@ -23,6 +29,8 @@ export interface QuickFilterText {
   /** A range chosen in the full panel that is none of the three. */
   ownRange: string;
   radius: string;
+  /** The chevron's name for a screen reader: opens the chip's choices. */
+  options: string;
   locating: string;
   locationDenied: string;
   activityLabels: Record<ActivityType, string>;
@@ -58,20 +66,36 @@ function presetOf(from: string | null, to: string | null): DatePreset | "" | "ow
   return "own";
 }
 
+/** The wheel's value for a radius the map shows: the nearest step, within the wheel. */
+function onWheelScale(km: number): number {
+  return Math.min(RADIUS_MAX, Math.max(RADIUS_STEP, Math.round(km / RADIUS_STEP) * RADIUS_STEP));
+}
+
 /**
- * Three chips over the map's list: type, date and radius. Type and date write
- * the same address parameters as the full filter panel, so the two never
- * disagree; the radius moves the map instead, because the map already shows what
- * lies in its view: the circle of the chosen radius around the visitor.
+ * Three chips over the map's list: type, date and radius. A click on a chip
+ * switches it on and off; hovering it, or its chevron on a phone, opens its
+ * choices. Type and date write the same address parameters as the full filter
+ * panel, so the two never disagree. The radius is the map's own: the wheel
+ * shows the radius the map shows now and zooms it; the chip centres the map on
+ * the visitor and, clicked again, goes back to the view before.
  */
 export function MapQuickFilters({
   filterQuery,
-  onNear,
+  radius,
+  onRadius,
+  onAround,
+  onBack,
   t,
 }: {
   filterQuery: string;
-  /** Show this circle; the map fits its view to it. */
-  onNear: (lat: number, lon: number, radiusKm: number) => void;
+  /** The radius the map shows now, in km; null before it has loaded. */
+  radius: number | null;
+  /** Zoom the map to this radius around its centre. */
+  onRadius: (km: number) => void;
+  /** Centre the map on this place at this radius, keeping the view before. */
+  onAround: (lat: number, lon: number, km: number) => void;
+  /** Back to the view before {@link onAround}. */
+  onBack: () => void;
   t: QuickFilterText;
 }) {
   const router = useRouter();
@@ -79,45 +103,70 @@ export function MapQuickFilters({
   const params = new URLSearchParams(filterQuery);
   const types = params.getAll("type");
   const date = presetOf(params.get("from"), params.get("to"));
+  const [lastType, setLastType] = useState<string | null>(null);
+  const [lastDate, setLastDate] = useState<DatePreset | null>(null);
+  const [around, setAround] = useState(false);
   const [location, setLocation] = useState<"idle" | "locating" | "denied">("idle");
-  const [here, setHere] = useState<{ lat: number; lon: number } | null>(null);
-  const [radius, setRadius] = useState<number | null>(null);
-  const [sliderOpen, setSliderOpen] = useState(false);
+  const [menu, setMenu] = useState<Menu | null>(null);
+  const closing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const km = radius === null ? null : onWheelScale(radius);
+
+  useEffect(() => () => clearTimeout(closing.current), []);
 
   function go(next: URLSearchParams) {
     const query = next.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
 
-  function chooseType(value: string) {
+  function setType(value: string | null) {
     const next = new URLSearchParams(filterQuery);
     next.delete("type");
     if (value) {
       next.append("type", value);
+      setLastType(value);
     }
     go(next);
   }
 
-  function chooseDate(value: string) {
+  function setDate(value: DatePreset | null) {
     const next = new URLSearchParams(filterQuery);
     next.delete("from");
     next.delete("to");
     if (value) {
-      const range = presetRange(value as DatePreset);
+      const range = presetRange(value);
       next.set("from", range.from);
       next.set("to", range.to);
+      setLastDate(value);
     }
     go(next);
   }
 
-  /** The chip: opens the slider, asking for the visitor's position the first time. */
-  function toggleRadius() {
-    if (sliderOpen) {
-      setSliderOpen(false);
-      return;
+  /** On with the last choice; the first time there is none, so the choices open. */
+  function toggleType() {
+    if (types.length > 0) {
+      setType(null);
+    } else if (lastType) {
+      setType(lastType);
+    } else {
+      setMenu("type");
     }
-    setSliderOpen(true);
-    if (here) {
+  }
+
+  function toggleDate() {
+    if (date !== "") {
+      setDate(null);
+    } else if (lastDate) {
+      setDate(lastDate);
+    } else {
+      setMenu("date");
+    }
+  }
+
+  /** On: the map around the visitor at the radius it shows now. Off: the view before. */
+  function toggleAround() {
+    if (around) {
+      setAround(false);
+      onBack();
       return;
     }
     if (!("geolocation" in navigator)) {
@@ -127,78 +176,81 @@ export function MapQuickFilters({
     setLocation("locating");
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const found = { lat: position.coords.latitude, lon: position.coords.longitude };
         setLocation("idle");
-        setHere(found);
-        setRadius(RADIUS.first);
-        onNear(found.lat, found.lon, RADIUS.first);
+        setAround(true);
+        onAround(position.coords.latitude, position.coords.longitude, km ?? 25);
       },
-      () => {
-        setLocation("denied");
-        setSliderOpen(false);
-      },
+      () => setLocation("denied"),
       { maximumAge: 300_000, timeout: 10_000 },
     );
   }
 
-  function slide(km: number) {
-    setRadius(km);
-    if (here) {
-      onNear(here.lat, here.lon, km);
+  function hover(which: Menu | null) {
+    clearTimeout(closing.current);
+    if (which) {
+      setMenu(which);
+    } else {
+      closing.current = setTimeout(() => setMenu(null), CLOSE_MS);
     }
   }
 
+  const typeLabel =
+    types.length === 1
+      ? t.activityLabels[types[0] as ActivityType] ?? t.type
+      : types.length > 1
+        ? t.someTypes.replace("{count}", String(types.length))
+        : t.type;
+  const dateLabel = date === "" ? t.date : date === "own" ? t.ownRange : t[date];
+  const radiusLabel = location === "locating" ? t.locating : around && km !== null ? `${km} km` : t.radius;
+
   return (
     <div className="flex flex-wrap gap-2 px-3 pb-3">
-      <Chip label={t.type} active={types.length > 0} value={types.length === 1 ? types[0] : types.length > 1 ? "some" : ""} onChange={chooseType}>
-        <option value="">{t.type}</option>
-        {types.length > 1 && (
-          <option value="some" disabled>
-            {t.someTypes.replace("{count}", String(types.length))}
-          </option>
-        )}
-        {ACTIVITY_TYPES.map((type) => (
-          <option key={type} value={type}>
-            {t.activityLabels[type]}
-          </option>
-        ))}
-      </Chip>
-      <Chip label={t.date} active={date !== ""} value={date} onChange={chooseDate}>
-        <option value="">{t.date}</option>
-        <option value="today">{t.today}</option>
-        <option value="week">{t.week}</option>
-        <option value="month">{t.month}</option>
-        {date === "own" && (
-          <option value="own" disabled>
-            {t.ownRange}
-          </option>
-        )}
-      </Chip>
-      <button
-        type="button"
-        onClick={toggleRadius}
-        aria-expanded={sliderOpen}
-        title={location === "denied" ? t.locationDenied : undefined}
-        className={cn(CHIP, "inline-flex items-center gap-1.5 pr-2.5", radius !== null && ACTIVE)}
+      <QuickChip
+        name={t.type}
+        label={typeLabel}
+        active={types.length > 0}
+        onToggle={toggleType}
+        open={menu === "type"}
+        onOpenChange={(open) => setMenu(open ? "type" : null)}
+        onHover={(inside) => hover(inside ? "type" : null)}
+        options={t.options}
       >
-        {location === "locating" ? t.locating : radius !== null ? `${radius} km` : t.radius}
-        <ChevronDown className={cn("h-3.5 w-3.5 opacity-60 transition-transform", sliderOpen && "rotate-180")} />
-      </button>
-      {sliderOpen && here && radius !== null && (
-        <label className="flex w-full items-center gap-3 rounded-full border bg-background px-4">
-          <span className="sr-only">{t.radius}</span>
-          <input
-            type="range"
-            min={RADIUS.min}
-            max={RADIUS.max}
-            step={RADIUS.step}
-            value={radius}
-            onChange={(event) => slide(Number(event.target.value))}
-            className="h-11 min-w-0 flex-1 cursor-pointer accent-primary md:h-9"
-          />
-          <output className="w-14 shrink-0 text-right text-sm font-medium tabular-nums">{radius} km</output>
-        </label>
-      )}
+        {ACTIVITY_TYPES.map((type) => (
+          <MenuItem key={type} chosen={types.length === 1 && types[0] === type} onClick={() => (setType(type), setMenu(null))}>
+            {t.activityLabels[type]}
+          </MenuItem>
+        ))}
+      </QuickChip>
+      <QuickChip
+        name={t.date}
+        label={dateLabel}
+        active={date !== ""}
+        onToggle={toggleDate}
+        open={menu === "date"}
+        onOpenChange={(open) => setMenu(open ? "date" : null)}
+        onHover={(inside) => hover(inside ? "date" : null)}
+        options={t.options}
+      >
+        {(["today", "week", "month"] as const).map((preset) => (
+          <MenuItem key={preset} chosen={date === preset} onClick={() => (setDate(preset), setMenu(null))}>
+            {t[preset]}
+          </MenuItem>
+        ))}
+      </QuickChip>
+      <QuickChip
+        name={t.radius}
+        label={radiusLabel}
+        active={around}
+        onToggle={toggleAround}
+        open={menu === "radius" && km !== null}
+        onOpenChange={(open) => setMenu(open ? "radius" : null)}
+        onHover={(inside) => hover(inside ? "radius" : null)}
+        options={t.options}
+        title={location === "denied" ? t.locationDenied : undefined}
+        narrow
+      >
+        {km !== null && <RadiusWheel label={t.radius} value={km} onChange={onRadius} />}
+      </QuickChip>
       {location === "denied" && (
         <p role="status" className="w-full text-xs text-muted-foreground">
           {t.locationDenied}
@@ -208,41 +260,247 @@ export function MapQuickFilters({
   );
 }
 
-const CHIP =
-  "h-11 cursor-pointer rounded-full border bg-background pl-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none md:h-9";
+const CHIP_HALF =
+  "h-11 cursor-pointer text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset md:h-9";
 const ACTIVE = "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15";
 
 /**
- * A chip that opens a list: a native select, so phones show their own picker
- * and the keyboard works without anything added. The label names the chip for
- * a screen reader; the chosen option is what it shows.
+ * One chip in two halves: the label switches the filter, the chevron opens the
+ * choices. With a mouse, hovering anywhere on the chip opens them too; a phone
+ * has no hover, so there the chevron is the way in.
  */
-function Chip({
+function QuickChip({
+  name,
   label,
-  title,
   active,
-  value,
-  onChange,
+  onToggle,
+  open,
+  onOpenChange,
+  onHover,
+  options,
+  title,
+  narrow,
   children,
 }: {
+  name: string;
   label: string;
-  title?: string;
   active: boolean;
-  value: string;
-  onChange: (value: string) => void;
+  onToggle: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onHover: (inside: boolean) => void;
+  options: string;
+  title?: string;
+  narrow?: boolean;
   children: React.ReactNode;
 }) {
+  const pointer = useRef("");
+  // The press outside the open menu closes it before the click lands; the click then must not reopen it.
+  const wasOpen = useRef(open);
+  const mouse = (handler: () => void) => (event: React.PointerEvent) => {
+    if (event.pointerType === "mouse") {
+      handler();
+    }
+  };
   return (
-    <label className="relative" title={title}>
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={cn(CHIP, "appearance-none pr-7 field-sizing-content", active && ACTIVE)}
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <PopoverAnchor asChild>
+        <div
+          title={title}
+          onPointerEnter={mouse(() => onHover(true))}
+          onPointerLeave={mouse(() => onHover(false))}
+          className={cn("flex overflow-hidden rounded-full border bg-background transition-colors hover:bg-muted", active && ACTIVE)}
+        >
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-pressed={active}
+            aria-label={active ? `${name}: ${label}` : name}
+            className={cn(CHIP_HALF, "pr-1 pl-3")}
+          >
+            {label}
+          </button>
+          {/* Not the popover's own trigger: that would close on the click after a hover opened it. */}
+          <button
+            type="button"
+            aria-label={`${name}, ${options}`}
+            aria-expanded={open}
+            onPointerDown={(event) => {
+              pointer.current = event.pointerType;
+              wasOpen.current = open;
+            }}
+            onClick={() => {
+              // A key press has no pointer before it, and nothing closed the menu on its way.
+              const by = pointer.current;
+              pointer.current = "";
+              onOpenChange(by === "mouse" || !(by ? wasOpen.current : open));
+            }}
+            className={cn(CHIP_HALF, "flex w-9 items-center justify-center md:w-7")}
+          >
+            <ChevronDown className={cn("h-3.5 w-3.5 opacity-60 transition-transform", open && "rotate-180")} />
+          </button>
+        </div>
+      </PopoverAnchor>
+      <PopoverContent
+        align="start"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onPointerEnter={mouse(() => onHover(true))}
+        onPointerLeave={mouse(() => onHover(false))}
+        className={cn("gap-0.5 p-1", narrow ? "w-32" : "w-52")}
       >
         {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 opacity-60" />
-    </label>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function MenuItem({ chosen, onClick, children }: { chosen: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={chosen}
+      className={cn(
+        "flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-left text-sm transition-colors hover:bg-muted md:h-8",
+        chosen && "font-medium text-primary",
+      )}
+    >
+      {children}
+      {chosen && <Check className="h-3.5 w-3.5" />}
+    </button>
+  );
+}
+
+const ROW = 32;
+/** A mouse wheel's notch is one step; a trackpad's many small deltas add up to one per this much. */
+const WHEEL_PER_STEP = 40;
+const NOTCH = 50;
+
+/**
+ * A wheel of radii set to the one the map shows. The mouse wheel or a finger
+ * dragging it turns it one step at a time, arrow keys too; each step zooms the map.
+ */
+function RadiusWheel({ label, value, onChange }: { label: string; value: number; onChange: (km: number) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  // Held here while turning, so fast scrolling does not wait for the map to settle.
+  const [shown, setShown] = useState(value);
+  const current = useRef(value);
+  const turning = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    if (!turning.current) {
+      current.current = value;
+      setShown(value);
+    }
+  }, [value]);
+
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  const change = useRef((steps: number) => {
+    const index = RADII.indexOf(current.current);
+    const next = RADII[Math.min(RADII.length - 1, Math.max(0, index + steps))];
+    if (next === current.current) {
+      return;
+    }
+    current.current = next;
+    setShown(next);
+    onChangeRef.current(next);
+    clearTimeout(turning.current);
+    turning.current = setTimeout(() => (turning.current = undefined), 600);
+  });
+
+  // React's wheel listener is passive; the page must not scroll under the wheel.
+  useEffect(() => {
+    const element = box.current;
+    if (!element) {
+      return;
+    }
+    let travelled = 0;
+    function onWheel(event: WheelEvent) {
+      event.preventDefault();
+      const delta = event.deltaMode === 1 ? event.deltaY * ROW : event.deltaY;
+      if (Math.abs(delta) >= NOTCH) {
+        travelled = 0;
+        change.current(Math.sign(delta));
+        return;
+      }
+      travelled += delta;
+      const steps = Math.trunc(travelled / WHEEL_PER_STEP);
+      if (steps !== 0) {
+        travelled -= steps * WHEEL_PER_STEP;
+        change.current(steps);
+      }
+    }
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const drag = useRef<{ y: number } | null>(null);
+  const index = RADII.indexOf(shown);
+
+  return (
+    <div
+      ref={box}
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={RADII[0]}
+      aria-valuemax={RADIUS_MAX}
+      aria-valuenow={shown}
+      aria-valuetext={`${shown} km`}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+          event.preventDefault();
+          change.current(1);
+        } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          change.current(-1);
+        }
+      }}
+      onPointerDown={(event) => {
+        drag.current = { y: event.clientY };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        if (!drag.current) {
+          return;
+        }
+        // Dragging up brings the larger radii below into the middle, as on a phone's wheel.
+        const steps = Math.trunc((drag.current.y - event.clientY) / ROW);
+        if (steps !== 0) {
+          drag.current.y -= steps * ROW;
+          change.current(steps);
+        }
+      }}
+      onPointerUp={() => (drag.current = null)}
+      onPointerCancel={() => (drag.current = null)}
+      className="relative h-40 cursor-ns-resize touch-none overflow-hidden rounded-md select-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+    >
+      <div className="pointer-events-none absolute inset-x-1 top-1/2 h-8 -translate-y-1/2 rounded-md bg-muted" />
+      <ul
+        aria-hidden
+        className="relative transition-transform duration-150 ease-out"
+        style={{ transform: `translateY(${(2 - index) * ROW + (160 - 5 * ROW) / 2}px)` }}
+      >
+        {RADII.map((km, i) => {
+          const distance = Math.abs(i - index);
+          return (
+            <li
+              key={km}
+              className={cn(
+                "flex h-8 items-center justify-center text-sm tabular-nums transition-opacity",
+                distance === 0 ? "font-semibold text-foreground" : "text-muted-foreground",
+              )}
+              style={{ opacity: distance === 0 ? 1 : distance === 1 ? 0.7 : distance === 2 ? 0.4 : 0 }}
+            >
+              {km} km
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
