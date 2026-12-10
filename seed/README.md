@@ -27,3 +27,30 @@ scripts/events.sh dev cancel test-abgesagt-venn-sonnenaufgang --operator claude-
 ```
 
 Importing again is safe: every event comes back `UNCHANGED`.
+
+# Test people and groups (java stand)
+
+`test-users.sql` and `test-communities.sql` give java.wildro.app 50 people and
+10 groups to design the group pages against (owner's call, 2026-12-10): groups
+of 3 to 29 members, one owner and up to three admins each, eight in German, one
+in English and one in Russian. Nikita (`nikita_m`) is admin of one and member
+of two, so his own pages have something to show.
+
+- The people's ids start with `test-user-`. They are no elvix ids, so nobody can
+  sign in as them; they exist as rows for member lists and counts.
+- Every group slug starts with `test-` and the group carries the `test` flag, so
+  the site shows the "Test" badge.
+- The audit log names the operator `claude-test-seed`.
+
+Both files delete what they wrote before, so running them again is safe. Load
+each into its own service's database, then revalidate `communities:list` and
+the `community:<slug>` tags (frontend `/api/revalidate`), or wait for the cache.
+
+```sh
+psql <users database> -v ON_ERROR_STOP=1 -f seed/test-users.sql
+psql <communities database> -v ON_ERROR_STOP=1 -f seed/test-communities.sql
+```
+
+To remove them: `DELETE FROM users WHERE id LIKE 'test-user-%';` in the users
+database, `DELETE FROM communities WHERE slug LIKE 'test-%';` and
+`DELETE FROM audit_log WHERE actor = 'claude-test-seed';` in the communities one.
