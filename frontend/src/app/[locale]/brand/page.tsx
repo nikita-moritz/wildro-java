@@ -1,7 +1,9 @@
-import { Check, Download, X } from "lucide-react";
+import { ArrowRight, Check, Download, X } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ActivityMarker } from "@/components/activity-marker";
 import { ColorValue } from "@/components/brand/color-value";
 import { LogoMark } from "@/components/logo-mark";
 import { SiteFooter } from "@/components/site-footer";
@@ -29,6 +31,9 @@ const COLORS = [
   { variable: "--border", swatch: "bg-border" },
   { variable: "--background", swatch: "bg-background" },
 ] as const;
+
+/** A few markers as a preview on the link to the symbols page. */
+const PREVIEW = ["HIKING", "TRAIL_RUN", "CYCLING", "WATER"] as const;
 
 /**
  * The brand page (owner's call, 2026-11-23): logo, name, colours, type and how
@@ -122,6 +127,22 @@ export default async function BrandPage({ params }: PageProps<"/[locale]/brand">
             <Rules title={b.dontTitle} items={b.dont} />
           </div>
         </section>
+
+        {/* The map's and the cards' signs have a page of their own (owner's call, 2026-12-10). */}
+        <Link
+          href={routes.symbols(locale)}
+          className="flex min-h-11 items-center justify-between gap-4 rounded-2xl border bg-card p-5 font-medium transition-colors hover:bg-muted"
+        >
+          <span className="flex items-center gap-3">
+            <span className="flex -space-x-2" aria-hidden>
+              {PREVIEW.map((type) => (
+                <ActivityMarker key={type} type={type} size={32} />
+              ))}
+            </span>
+            {b.symbolsLink}
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+        </Link>
       </main>
       <SiteFooter locale={locale} t={t} />
     </>

@@ -206,6 +206,26 @@ export interface Dictionary {
     dontTitle: string;
     do: readonly string[];
     dont: readonly string[];
+    /** The link to the symbols page. */
+    symbolsLink: string;
+  };
+  /** The symbols page (/brand/symbols): what every sign on the map and the cards means. */
+  symbols: {
+    title: string;
+    lead: string;
+    activitiesTitle: string;
+    activitiesLead: string;
+    activity: Record<ActivityType, string>;
+    difficultyTitle: string;
+    difficultyLead: string;
+    difficulty: Record<Difficulty, string>;
+    mapTitle: string;
+    cluster: string;
+    clusterText: string;
+    centre: string;
+    centreText: string;
+    location: string;
+    locationText: string;
   };
   notFound: {
     title: string;

@@ -44,6 +44,8 @@ export const routes = {
   // Public and indexable, like the other legal pages.
   terms: (locale: Locale) => `/${locale}/terms`,
   brand: (locale: Locale) => `/${locale}/brand`,
+  // What the map's and the cards' signs mean (owner's call, 2026-12-10).
+  symbols: (locale: Locale) => `/${locale}/brand/symbols`,
 } as const;
 
 function withQuery(path: string, page: number, query?: URLSearchParams): string {

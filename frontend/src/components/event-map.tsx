@@ -19,6 +19,7 @@ import { createPortal } from "react-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ACTIVITY_COLOR, ACTIVITY_ICON } from "@/components/activity";
+import { ActivityMarker, CLUSTER_COLOR, MARKER_SIZE, MapCentreMark } from "@/components/activity-marker";
 import { MapLayerSwitch } from "@/components/map-layer-switch";
 import { defaultCover } from "@/lib/covers";
 import type { PointsPage } from "@/lib/events-api";
@@ -138,23 +139,12 @@ const DEBOUNCE_MS = 250;
 const CLUSTER_MAX_ZOOM = 13;
 
 const SOURCE = "events";
-const MARKER_SIZE = 36;
 
-/** Outdoors shows trails, contours and hillshade, which is what these events are about. */
-
-/** The brand green of each theme, as hex: the engine parses colours itself. */
-const BRAND = { light: { fill: "#1b7f45", text: "#ffffff" }, dark: { fill: "#4ade80", text: "#052e16" } };
-
-/** A round marker in the activity's colour with its icon in white, drawn once per activity. */
+/** A round marker in the activity's colour with its icon in white, drawn once per activity (activity-marker.tsx). */
 async function addMarkerImages(map: MapboxMap) {
   await Promise.all(
     ACTIVITY_TYPES.map(async (type) => {
-      const Icon = ACTIVITY_ICON[type];
-      const icon = renderToStaticMarkup(<Icon size={18} color="#ffffff" strokeWidth={2.25} />);
-      const svg =
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${MARKER_SIZE * 2}" height="${MARKER_SIZE * 2}" viewBox="0 0 ${MARKER_SIZE} ${MARKER_SIZE}">` +
-        `<circle cx="18" cy="18" r="15.5" fill="${ACTIVITY_COLOR[type]}" stroke="#ffffff" stroke-width="2.5"/>` +
-        `<g transform="translate(9 9)">${icon}</g></svg>`;
+      const svg = renderToStaticMarkup(<ActivityMarker type={type} size={MARKER_SIZE * 2} />);
       const image = new Image(MARKER_SIZE * 2, MARKER_SIZE * 2);
       image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
       await image.decode();
@@ -166,7 +156,7 @@ async function addMarkerImages(map: MapboxMap) {
 }
 
 function addEventLayers(map: MapboxMap, dark: boolean) {
-  const brand = dark ? BRAND.dark : BRAND.light;
+  const brand = dark ? CLUSTER_COLOR.dark : CLUSTER_COLOR.light;
   map.addSource(SOURCE, {
     type: "geojson",
     data: { type: "FeatureCollection", features: [] },
@@ -651,8 +641,7 @@ export default function EventMap({
         {/* The map's centre, which the list is ordered from (owner's call, 2026-12-10); only where the list is. */}
         {showList && !mapFailed && (
           <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 z-1 -translate-x-1/2 -translate-y-1/2">
-            <span className="block h-7 w-7 rounded-full border-2 border-primary bg-primary/10 shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_1px_4px_rgb(0_0_0/0.25)]" />
-            <span className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary" />
+            <MapCentreMark />
           </div>
         )}
         {layerSlot && createPortal(<MapLayerSwitch layer={layer} dark={dark} onChange={setLayer} t={t.controls} />, layerSlot)}
