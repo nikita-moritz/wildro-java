@@ -200,11 +200,16 @@ export function FiltersPanel({
       >
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold">{t.title}</p>
-          {/* Red, so undoing every choice is never mistaken for applying them. */}
+          {/* Red while there is something to undo, so it is never mistaken for applying. */}
           <Link
             href={action}
             onClick={reset}
-            className="-my-1.5 flex min-h-11 items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-3 text-xs font-medium text-destructive transition-colors hover:bg-destructive/20 focus-visible:ring-2 focus-visible:ring-destructive/40 focus-visible:outline-none lg:my-0 lg:min-h-8"
+            className={cn(
+              "-my-1.5 flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none lg:my-0 lg:min-h-8",
+              activeCount > 0
+                ? "border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:ring-destructive/40"
+                : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50",
+            )}
           >
             <X className="h-3.5 w-3.5" />
             {t.reset}
