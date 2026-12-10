@@ -1,16 +1,15 @@
 import {
-  Anchor,
   Baby,
   Bike,
   Footprints,
   Leaf,
   Mountain,
   Tent,
-  TrendingUp,
   Waves,
   type LucideIcon,
 } from "lucide-react";
 
+import { ClimberIcon, LadderIcon } from "@/components/climbing-icons";
 import { SneakerIcon } from "@/components/sneaker-icon";
 import type { ActivityType, Difficulty } from "@/lib/vocabulary";
 
@@ -21,8 +20,8 @@ export const ACTIVITY_ICON: Record<ActivityType, LucideIcon> = {
   CYCLING: Bike,
   WATER: Waves,
   MOUNTAINEERING: Mountain,
-  CLIMBING: TrendingUp,
-  FERRATA: Anchor,
+  CLIMBING: ClimberIcon,
+  FERRATA: LadderIcon,
   KIDS: Baby,
   YOGA: Leaf,
   CAMPING: Tent,

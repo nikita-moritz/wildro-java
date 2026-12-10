@@ -161,12 +161,15 @@
 }
 
 /* The map engine paints popups white whatever the theme; its text would then
-   be the dark theme's light grey on white. Popups follow the theme instead. */
-.mapboxgl-popup-content {
+   be the dark theme's light grey on white. Popups follow the theme instead.
+   The engine's sheet loads after this one and squares the corner by the tip,
+   hence the longer selector: the popup is round on every corner. */
+.mapboxgl-map .mapboxgl-popup .mapboxgl-popup-content {
   background: var(--card);
   color: var(--card-foreground);
-  border-radius: 0.75rem;
-  padding: 0.875rem 1rem;
+  border-radius: 1.25rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.14);
   font-family: inherit;
 }
 
@@ -190,10 +193,21 @@
   border-left-color: var(--card);
 }
 
-.mapboxgl-popup-close-button {
+.mapboxgl-map .mapboxgl-popup .mapboxgl-popup-close-button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
   color: var(--muted-foreground);
   font-size: 1.125rem;
-  padding: 0.125rem 0.5rem;
+  line-height: 1;
+}
+
+.mapboxgl-map .mapboxgl-popup .mapboxgl-popup-close-button:hover {
+  background: var(--muted);
+  color: var(--foreground);
 }
 
 .mapboxgl-map {

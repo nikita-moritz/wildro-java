@@ -783,7 +783,7 @@ function Thumbnail({ point }: { point: Point }) {
 /** Built with DOM calls, never an HTML string: event names come from outside. */
 function popupContent(group: Point[], locale: Locale, hrefOf: (slug: string) => string, t: MapText): HTMLElement {
   const list = document.createElement("ul");
-  list.className = "flex max-h-64 flex-col gap-3 overflow-y-auto text-sm";
+  list.className = "flex max-h-64 flex-col gap-3 overflow-y-auto pr-6 text-sm";
 
   for (const point of group) {
     const item = document.createElement("li");
