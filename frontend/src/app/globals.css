@@ -36,12 +36,12 @@
 
 /*
   The small island with Impressum and Datenschutz (components/legal-island.tsx),
-  floating over the map and over the events list. One definition, so both look
-  the same; a utility, so a page can float it from a breakpoint (md:legal-island).
+  floating over the map and over the events list. Built like the header's
+  islands (owner's call, 2026-12-10): a pane of glass holding solid pills, so it
+  stands out over the event cards it floats above. One definition, so every page
+  looks the same; a utility, so a page can float it from a breakpoint
+  (md:legal-island). Defined after glass, which it uses.
 */
-@utility legal-island {
-  @apply rounded-xl border bg-card/95 px-5 py-2 shadow-xl backdrop-blur;
-}
 
 /*
   Glass, after macOS (owner's call, 2026-11-23): the header's two islands. What
@@ -66,6 +66,18 @@
       inset 0 1px 0 oklch(1 0 0 / 0.16),
       0 10px 30px oklch(0 0 0 / 0.45),
       0 1px 3px oklch(0 0 0 / 0.3);
+  }
+}
+
+@utility legal-island {
+  @apply glass rounded-2xl p-1;
+
+  & a {
+    @apply rounded-xl border bg-card/95 px-3 py-1 shadow-sm transition-colors;
+  }
+
+  & a:hover {
+    @apply bg-muted text-foreground;
   }
 }
 

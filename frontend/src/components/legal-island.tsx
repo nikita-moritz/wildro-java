@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  * same links in the menu (site-header.tsx).
  */
 export const FLOATING_LEGAL_ISLAND =
-  "legal-island fixed bottom-3 left-3 z-30 hidden lg:flex lg:flex-col lg:gap-1 2xl:flex-row 2xl:gap-x-4";
+  "legal-island fixed bottom-3 left-3 z-30 hidden gap-1 lg:flex lg:flex-col 2xl:flex-row";
 
 export function LegalIsland({
   locale,
