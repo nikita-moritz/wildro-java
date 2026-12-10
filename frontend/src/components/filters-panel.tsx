@@ -200,7 +200,13 @@ export function FiltersPanel({
       >
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold">{t.title}</p>
-          <Link href={action} onClick={reset} className="-my-3 flex min-h-11 items-center text-xs font-medium text-muted-foreground hover:text-foreground lg:my-0 lg:min-h-0">
+          {/* Red, so undoing every choice is never mistaken for applying them. */}
+          <Link
+            href={action}
+            onClick={reset}
+            className="-my-1.5 flex min-h-11 items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-3 text-xs font-medium text-destructive transition-colors hover:bg-destructive/20 focus-visible:ring-2 focus-visible:ring-destructive/40 focus-visible:outline-none lg:my-0 lg:min-h-8"
+          >
+            <X className="h-3.5 w-3.5" />
             {t.reset}
           </Link>
         </div>
