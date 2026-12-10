@@ -16,7 +16,7 @@ import { formatShortDate, formatShortSpan, formatTime } from "@/lib/format";
 import { MAP_STYLE } from "@/lib/map-style";
 import { webglSupported } from "@/lib/webgl";
 import type { Locale } from "@/lib/locales";
-import { MapQuickFilters, type QuickFilterText } from "@/components/map-quick-filters";
+import { QuickFilters, type QuickFilterText } from "@/components/quick-filters";
 import { PriceBadge } from "@/components/price-badge";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
@@ -212,6 +212,7 @@ export default function EventMap({
   const [viewRadius, setViewRadius] = useState<number | null>(null);
   // The view before "around me", to go back to when the chip is switched off.
   const before = useRef<{ center: [number, number]; zoom: number } | null>(null);
+  const [around, setAround] = useState(false);
   // The filter is read at each load rather than rebuilding the map with it:
   // a rebuild blinks and is one more billed Mapbox load.
   const filterRef = useRef(filterQuery);
@@ -475,9 +476,11 @@ export default function EventMap({
       before.current = { center: [center.lng, center.lat], zoom: map.getZoom() };
     }
     showCircle(lat, lon, radiusKm, 400);
+    setAround(true);
   }
 
   function goBack() {
+    setAround(false);
     if (before.current) {
       mapRef.current?.easeTo({ ...before.current, duration: 400 });
       before.current = null;
@@ -548,13 +551,12 @@ export default function EventMap({
             </label>
             {filters}
           </div>
-          <MapQuickFilters
+          {/* The radius is the map's own: the wheel shows and zooms the view; "around me" moves it. */}
+          <QuickFilters
             filterQuery={filterQuery}
-            radius={viewRadius}
-            onRadius={zoomToRadius}
-            onAround={showAround}
-            onBack={goBack}
+            radius={{ value: viewRadius, active: around, onRadius: zoomToRadius, onAround: showAround, onBack: goBack }}
             t={t.quick}
+            className="px-3 pb-3"
           />
         <ul className={cn("flex flex-col gap-1 px-2 pb-2 transition-opacity duration-200", refreshing && "opacity-50")}>
           {shown.map((point) => (

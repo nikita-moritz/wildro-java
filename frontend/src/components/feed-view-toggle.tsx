@@ -15,6 +15,8 @@ export interface FeedViewText {
 const SERVER_VIEW = (): FeedView => "list";
 
 /**
+ * The chosen view in light green, the site's colour for "on" (owner's call, 2026-12-10).
+ *
  * List or tiles (SPEC.md §0.3.2). Pressing a button sets the attribute on
  * <html> and the cards follow by CSS (lib/feed-view.ts). Which button looks
  * pressed comes from the same attribute through the `tiles-chosen:` variant, so it is
@@ -35,14 +37,14 @@ export function FeedViewToggle({ t }: { t: FeedViewText }) {
         view={view}
         label={t.list}
         icon={List}
-        className="bg-muted text-foreground tiles-chosen:bg-transparent tiles-chosen:text-muted-foreground"
+        className="bg-primary/10 text-primary tiles-chosen:bg-transparent tiles-chosen:text-muted-foreground"
       />
       <Choice
         value="tiles"
         view={view}
         label={t.tiles}
         icon={LayoutGrid}
-        className="tiles-chosen:bg-muted tiles-chosen:text-foreground"
+        className="tiles-chosen:bg-primary/10 tiles-chosen:text-primary"
       />
     </div>
   );

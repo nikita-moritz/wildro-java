@@ -8,6 +8,7 @@ import { FeedList } from "@/components/feed-list";
 import { FeedPageLink } from "@/components/feed-pagination";
 import { FeedViewToggle } from "@/components/feed-view-toggle";
 import { FiltersPanel } from "@/components/filters-panel";
+import { FeedQuickFilters } from "@/components/feed-quick-filters";
 import { FLOATING_LEGAL_ISLAND, LegalIsland } from "@/components/legal-island";
 import { SearchBox } from "@/components/search-box";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { getDictionary } from "@/lib/dictionaries";
 import { getFeed } from "@/lib/events-api";
 import { filterToParams, isEmptyFilter, parseFilter } from "@/lib/feed-filter";
 import { parseFeedPage } from "@/lib/feed-page";
-import { activeFilterCount, filtersText } from "@/lib/filters-text";
+import { activeFilterCount, filtersText, quickFilterText } from "@/lib/filters-text";
 import { searchWords } from "@/lib/highlight";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
@@ -83,7 +84,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             between the islands; they fade out at its lower edge (after:). Owner's
             call, 2026-11-03: with see-through gaps the search box got lost in them.
           */}
-          <div className="sticky top-16 z-40 -mx-4 flex items-center gap-2 bg-background px-4 py-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-16 before:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-background after:to-transparent">
+          <div className="sticky top-16 z-40 -mx-4 flex flex-wrap items-center gap-2 bg-background px-4 py-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-16 before:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-background after:to-transparent">
             {/* Over the full-width tiles the box keeps a readable width; view and filters go to the right edge. */}
             <div className="min-w-0 flex-1 tiles-chosen:max-w-2xl">
               <SearchBox
@@ -111,6 +112,13 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
                 t={filtersText(t)}
               />
             </div>
+            {/* The same three quick chips as on the map (owner's call, 2026-12-10), on a row of their own. */}
+            <FeedQuickFilters
+              action={routes.feed(locale)}
+              filterQuery={filterQuery.toString()}
+              t={quickFilterText(t)}
+              className="basis-full"
+            />
           </div>
 
           {/*

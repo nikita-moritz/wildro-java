@@ -5,13 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import { MAX_RADIUS_KM, RADIUS_STEP_KM } from "@/lib/feed-filter";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
 
-/** The radius wheel: every 5 km (owner's call, 2026-12-10), up to a region's size. */
-const RADIUS_STEP = 5;
-const RADIUS_MAX = 300;
-const RADII = Array.from({ length: RADIUS_MAX / RADIUS_STEP }, (_, i) => (i + 1) * RADIUS_STEP);
+/** The radius wheel: every 5 km (owner's call, 2026-12-10), up to the service's limit. */
+const RADII = Array.from({ length: MAX_RADIUS_KM / RADIUS_STEP_KM }, (_, i) => (i + 1) * RADIUS_STEP_KM);
+/** Where "around me" starts when nothing has set a radius yet. */
+export const DEFAULT_RADIUS_KM = 25;
 /** Hover opens a menu; leaving it closes after this, so the pointer can cross the gap. */
 const CLOSE_MS = 180;
 
@@ -68,54 +69,65 @@ function presetOf(from: string | null, to: string | null): DatePreset | "" | "ow
 
 /** The wheel's value for a radius the map shows: the nearest step, within the wheel. */
 function onWheelScale(km: number): number {
-  return Math.min(RADIUS_MAX, Math.max(RADIUS_STEP, Math.round(km / RADIUS_STEP) * RADIUS_STEP));
+  return Math.min(MAX_RADIUS_KM, Math.max(RADIUS_STEP_KM, Math.round(km / RADIUS_STEP_KM) * RADIUS_STEP_KM));
 }
 
 /**
- * Three chips over the map's list: type, date and radius. A click on a chip
- * switches it on and off; hovering it, or its chevron on a phone, opens its
- * choices. Type and date write the same address parameters as the full filter
- * panel, so the two never disagree. The radius is the map's own: the wheel
- * shows the radius the map shows now and zooms it; the chip centres the map on
- * the visitor and, clicked again, goes back to the view before.
+ * What the radius chip works on. On the map it is the map's own view; in the
+ * list it is the "near me" filter in the address.
  */
-export function MapQuickFilters({
+export interface QuickRadius {
+  /** The radius the wheel shows, in km; null while there is none yet. */
+  value: number | null;
+  /** Whether "around me" is on. */
+  active: boolean;
+  /** The wheel turned to this radius. */
+  onRadius: (km: number) => void;
+  /** Around the visitor, found at this place, at this radius. */
+  onAround: (lat: number, lon: number, km: number) => void;
+  /** "Around me" off. */
+  onBack: () => void;
+}
+
+/**
+ * Three chips: type, date and radius. A click on a chip switches it on and
+ * off; hovering it, or its chevron on a phone, opens its choices. Type and date
+ * write the same address parameters as the full filter panel, so the two never
+ * disagree. The radius wheel and the chip act on {@link QuickRadius}.
+ */
+export function QuickFilters({
+  action,
   filterQuery,
   radius,
-  onRadius,
-  onAround,
-  onBack,
   t,
+  className,
 }: {
+  /** Where a new filter goes; the page path when not given. A list starts again at its first page. */
+  action?: string;
   filterQuery: string;
-  /** The radius the map shows now, in km; null before it has loaded. */
-  radius: number | null;
-  /** Zoom the map to this radius around its centre. */
-  onRadius: (km: number) => void;
-  /** Centre the map on this place at this radius, keeping the view before. */
-  onAround: (lat: number, lon: number, km: number) => void;
-  /** Back to the view before {@link onAround}. */
-  onBack: () => void;
+  radius: QuickRadius;
   t: QuickFilterText;
+  className?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const base = action ?? pathname;
   const params = new URLSearchParams(filterQuery);
   const types = params.getAll("type");
   const date = presetOf(params.get("from"), params.get("to"));
   const [lastType, setLastType] = useState<string | null>(null);
   const [lastDate, setLastDate] = useState<DatePreset | null>(null);
-  const [around, setAround] = useState(false);
   const [location, setLocation] = useState<"idle" | "locating" | "denied">("idle");
   const [menu, setMenu] = useState<Menu | null>(null);
   const closing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const km = radius === null ? null : onWheelScale(radius);
+  const km = radius.value === null ? null : onWheelScale(radius.value);
+  const around = radius.active;
 
   useEffect(() => () => clearTimeout(closing.current), []);
 
   function go(next: URLSearchParams) {
     const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    router.replace(query ? `${base}?${query}` : base, { scroll: false });
   }
 
   function setType(value: string | null) {
@@ -165,8 +177,7 @@ export function MapQuickFilters({
   /** On: the map around the visitor at the radius it shows now. Off: the view before. */
   function toggleAround() {
     if (around) {
-      setAround(false);
-      onBack();
+      radius.onBack();
       return;
     }
     if (!("geolocation" in navigator)) {
@@ -177,8 +188,7 @@ export function MapQuickFilters({
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setLocation("idle");
-        setAround(true);
-        onAround(position.coords.latitude, position.coords.longitude, km ?? 25);
+        radius.onAround(position.coords.latitude, position.coords.longitude, km ?? DEFAULT_RADIUS_KM);
       },
       () => setLocation("denied"),
       { maximumAge: 300_000, timeout: 10_000 },
@@ -204,7 +214,7 @@ export function MapQuickFilters({
   const radiusLabel = location === "locating" ? t.locating : around && km !== null ? `${km} km` : t.radius;
 
   return (
-    <div className="flex flex-wrap gap-2 px-3 pb-3">
+    <div className={cn("flex flex-wrap gap-2", className)}>
       <QuickChip
         name={t.type}
         label={typeLabel}
@@ -249,7 +259,7 @@ export function MapQuickFilters({
         title={location === "denied" ? t.locationDenied : undefined}
         narrow
       >
-        {km !== null && <RadiusWheel label={t.radius} value={km} onChange={onRadius} />}
+        {km !== null && <RadiusWheel label={t.radius} value={km} onChange={radius.onRadius} />}
       </QuickChip>
       {location === "denied" && (
         <p role="status" className="w-full text-xs text-muted-foreground">
@@ -448,7 +458,7 @@ function RadiusWheel({ label, value, onChange }: { label: string; value: number;
       tabIndex={0}
       aria-label={label}
       aria-valuemin={RADII[0]}
-      aria-valuemax={RADIUS_MAX}
+      aria-valuemax={MAX_RADIUS_KM}
       aria-valuenow={shown}
       aria-valuetext={`${shown} km`}
       onKeyDown={(event) => {

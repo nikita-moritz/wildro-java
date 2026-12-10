@@ -310,7 +310,8 @@ export function FiltersPanel({
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   {t.radius}
                   <select name="radiusKm" defaultValue={shown.near?.radiusKm ?? 25} className={cn(INPUT, "w-auto")}>
-                    {RADIUS_OPTIONS_KM.map((km) => (
+                    {/* The quick filter's wheel may have set one of its own. */}
+                    {[...new Set([...RADIUS_OPTIONS_KM, shown.near?.radiusKm ?? 25])].sort((a, b) => a - b).map((km) => (
                       <option key={km} value={km}>
                         {km} km
                       </option>

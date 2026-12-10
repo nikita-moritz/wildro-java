@@ -52,6 +52,13 @@ export const MAX_COMMUNITIES = 30;
 export const MAX_QUERY_LENGTH = 100;
 
 export const RADIUS_OPTIONS_KM = [10, 25, 50, 100] as const;
+/** The quick filter's wheel: every 5 km up to the event service's limit (FeedFilter.Near). */
+export const RADIUS_STEP_KM = 5;
+export const MAX_RADIUS_KM = 300;
+
+function isRadius(km: number): boolean {
+  return (RADIUS_OPTIONS_KM as readonly number[]).includes(km) || (Number.isInteger(km) && km % RADIUS_STEP_KM === 0 && km > 0 && km <= MAX_RADIUS_KM);
+}
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -96,7 +103,7 @@ export function parseFilter(params: Params): FeedFilter {
   const radiusKm = Number(one(params, "radiusKm"));
   const near =
     Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 &&
-    (RADIUS_OPTIONS_KM as readonly number[]).includes(radiusKm) && one(params, "lat") !== null
+    isRadius(radiusKm) && one(params, "lat") !== null
       ? { lat: roundCoordinate(lat), lon: roundCoordinate(lon), radiusKm }
       : null;
 

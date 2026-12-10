@@ -8,7 +8,7 @@ import { MapConsent } from "@/components/map-consent";
 import { getDictionary } from "@/lib/dictionaries";
 import { mapboxToken } from "@/lib/env";
 import { filterToParams, parseFilter } from "@/lib/feed-filter";
-import { activeFilterCount, filtersText } from "@/lib/filters-text";
+import { activeFilterCount, filtersText, quickFilterText } from "@/lib/filters-text";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
@@ -84,14 +84,7 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
                 />
               }
               t={{
-                quick: {
-                  type: t.filters.activity,
-                  date: t.filters.dates,
-                  locating: t.filters.locating,
-                  locationDenied: t.filters.locationDenied,
-                  activityLabels: t.activity,
-                  ...t.filters.quick,
-                },
+                quick: quickFilterText(t),
                 emptyView: t.map.emptyView,
                 tooMany: t.map.tooMany(MAX_POINTS),
                 openEvent: t.map.openEvent,
