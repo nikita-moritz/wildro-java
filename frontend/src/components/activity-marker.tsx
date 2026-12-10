@@ -1,5 +1,4 @@
 import { ACTIVITY_COLOR, ACTIVITY_ICON } from "@/components/activity";
-import { cn } from "@/lib/utils";
 import type { ActivityType } from "@/lib/vocabulary";
 
 /**
