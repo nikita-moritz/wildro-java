@@ -51,6 +51,15 @@ psql <users database> -v ON_ERROR_STOP=1 -f seed/test-users.sql
 psql <communities database> -v ON_ERROR_STOP=1 -f seed/test-communities.sql
 ```
 
-To remove them: `DELETE FROM users WHERE id LIKE 'test-user-%';` in the users
+`test-community-events.sql` gives the groups 28 events of their own in the
+events database: two to four upcoming each, two past ones, and in Gravel
+Dreiländereck two written by Nikita, one of them a draft. The community ids in
+it are the ones the communities database gave the groups; after re-running
+`test-communities.sql` they change, so look them up and regenerate. Then
+revalidate `events:feed`, `events:map`, the `community:<slug>` tags and the
+`event:<slug>` tags.
+
+To remove them: `DELETE FROM events WHERE slug LIKE 'test-%' AND owner_community_id IS NOT NULL;`
+in the events database. `DELETE FROM users WHERE id LIKE 'test-user-%';` in the users
 database, `DELETE FROM communities WHERE slug LIKE 'test-%';` and
 `DELETE FROM audit_log WHERE actor = 'claude-test-seed';` in the communities one.
