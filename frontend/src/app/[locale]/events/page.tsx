@@ -80,14 +80,16 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
         {/*
           From md up the list is a panel over the map, the map showing round its
           edges (owner's call, 2026-12-10), placed like the map's own list island:
-          it scrolls inside, under the header, above the legal island.
+          it scrolls inside, under the header, above the legal island. As wide as
+          the list's column, or the whole width for tiles; switching view unfolds
+          it from one to the other.
         */}
         {token && <MapBackdrop accessToken={token} />}
         {/* What the map's list island grows into (lib/list-transition.ts). */}
         <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
         <div
           data-feed-scroller
-          className="md:fixed md:inset-x-3 md:top-[4.5rem] md:bottom-14 md:z-10 md:overflow-y-auto md:rounded-2xl md:border md:bg-card md:shadow-xl"
+          className="md:fixed md:top-[4.5rem] md:bottom-14 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:overflow-y-auto md:rounded-2xl md:border md:bg-card md:shadow-xl md:transition-[left,right] md:duration-500 md:ease-[cubic-bezier(0.22,1,0.36,1)] md:tiles-chosen:left-3 md:tiles-chosen:right-3"
         >
         {/* Tiles use the whole width of the panel (owner's call, 2026-11-03); the list keeps its column. */}
         <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none">
