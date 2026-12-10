@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type { Dictionary } from "@/lib/dictionaries";
-import { footerLinks } from "@/lib/footer-links";
+import { legalLinks } from "@/lib/footer-links";
 import type { Locale } from "@/lib/locales";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ export function LegalIsland({
 }) {
   return (
     <nav aria-label={t.footer.legalNotice} className={cn("flex gap-4 text-xs text-muted-foreground", className)}>
-      {footerLinks(locale, t).map(({ href, label }) => (
+      {legalLinks(locale, t).map(({ href, label }) => (
         <Link key={href} href={href} className="hover:text-foreground">
           {label}
         </Link>

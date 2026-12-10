@@ -10,7 +10,6 @@ import { FeedViewToggle } from "@/components/feed-view-toggle";
 import { FiltersPanel } from "@/components/filters-panel";
 import { MarginLegalIsland } from "@/components/legal-island";
 import { SearchBox } from "@/components/search-box";
-import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/dictionaries";
 import { getFeed } from "@/lib/events-api";
@@ -115,8 +114,8 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
           </div>
 
           {/*
-            The footer below keeps moving away while the list grows, so the imprint
-            floats as on the map (§ 5 DDG). Before the list in the markup, so the Tab
+            No footer under a list that keeps growing (owner's call, 2026-12-10): the
+            imprint floats as on the map (§ 5 DDG). Before the list in the markup, so the Tab
             key reaches it: after it, a growing list would keep it out of reach.
           */}
           <MarginLegalIsland
@@ -152,7 +151,6 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
           )}
         </div>
       </main>
-      <SiteFooter locale={locale} t={t} variant="compact" />
     </>
   );
 }
