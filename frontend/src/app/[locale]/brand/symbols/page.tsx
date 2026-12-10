@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ACTIVITY_COLOR, ACTIVITY_ICON, DIFFICULTY_STYLE } from "@/components/activity";
-import { ActivityMarker, MapCentreMark } from "@/components/activity-marker";
+import { ActivityMarker } from "@/components/activity-marker";
 import { BackLink } from "@/components/back-link";
 import { SiteFooter } from "@/components/site-footer";
 import { getDictionary } from "@/lib/dictionaries";
@@ -89,14 +89,11 @@ export default async function SymbolsPage({ params }: PageProps<"/[locale]/brand
 
         <section className="flex flex-col gap-5">
           <Heading title={s.mapTitle} />
-          <ul className="grid gap-3 sm:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2">
             <MapSign title={s.cluster} text={s.clusterText}>
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground ring-6 ring-primary/25">
                 5
               </span>
-            </MapSign>
-            <MapSign title={s.centre} text={s.centreText}>
-              <MapCentreMark />
             </MapSign>
             <MapSign title={s.location} text={s.locationText}>
               {/* Mapbox's own dot for the visitor's position. */}

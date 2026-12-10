@@ -19,7 +19,7 @@ import { createPortal } from "react-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ACTIVITY_COLOR, ACTIVITY_ICON } from "@/components/activity";
-import { ActivityMarker, CLUSTER_COLOR, MARKER_SIZE, MapCentreMark } from "@/components/activity-marker";
+import { ActivityMarker, CLUSTER_COLOR, MARKER_SIZE } from "@/components/activity-marker";
 import { MapLayerSwitch } from "@/components/map-layer-switch";
 import { defaultCover } from "@/lib/covers";
 import type { PointsPage } from "@/lib/events-api";
@@ -641,12 +641,6 @@ export default function EventMap({
         <div className="absolute inset-0">
           <div ref={container} className="h-full w-full" />
         </div>
-        {/* The map's centre, which the list is ordered from (owner's call, 2026-12-10); only where the list is. */}
-        {showList && !mapFailed && (
-          <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 z-1 -translate-x-1/2 -translate-y-1/2">
-            <MapCentreMark />
-          </div>
-        )}
         {layerSlot && createPortal(<MapLayerSwitch layer={layer} dark={dark} onChange={setLayer} t={t.controls} />, layerSlot)}
         {mapFailed && (
           <div role="status" className="absolute inset-0 flex items-center justify-center bg-muted p-6 text-center md:pl-[26rem]">

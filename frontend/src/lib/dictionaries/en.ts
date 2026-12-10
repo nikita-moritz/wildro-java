@@ -239,8 +239,6 @@ export const en: Dictionary = {
     mapTitle: "On the map",
     cluster: "Cluster",
     clusterText: "Several events close together; the number says how many. Tap to zoom in.",
-    centre: "Map centre",
-    centreText: "The list beside the map is sorted by distance from here.",
     location: "Your location",
     locationText: "Appears when you show your location. It stays in your browser.",
   },

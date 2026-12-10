@@ -222,8 +222,6 @@ export interface Dictionary {
     mapTitle: string;
     cluster: string;
     clusterText: string;
-    centre: string;
-    centreText: string;
     location: string;
     locationText: string;
   };

@@ -33,13 +33,3 @@ export function ActivityMarker({ type, size = MARKER_SIZE, className }: { type: 
     </svg>
   );
 }
-
-/** The ring with a dot in the middle of the map, which the list is ordered from. */
-export function MapCentreMark({ className }: { className?: string }) {
-  return (
-    <span aria-hidden className={cn("relative block h-7 w-7", className)}>
-      <span className="block h-7 w-7 rounded-full border-2 border-primary bg-primary/10 shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_1px_4px_rgb(0_0_0/0.25)]" />
-      <span className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary" />
-    </span>
-  );
-}
