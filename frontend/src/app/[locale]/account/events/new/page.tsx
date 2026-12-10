@@ -32,8 +32,7 @@ export default async function NewEventPage({ params, searchParams }: PageProps<"
   const query = await searchParams;
   const from = typeof query.from === "string" ? query.from : undefined;
   const group = typeof query.group === "string" ? query.group : undefined;
-  // The way back after signing in is a bare path (lib/signed-in-page.ts): a duplicate starts from its original's page anyway.
-  const session = await requireSignedIn(locale, routes.newEvent(locale));
+  const session = await requireSignedIn(locale, routes.newEvent(locale, { from, group }));
   // "Duplicate": the original as the event service shows it to this person, so only their own.
   const original = session && from ? await getMine(session.jwt, from) : null;
   // Asked up front, on this page, rather than after the form is filled in.

@@ -42,7 +42,7 @@ export default async function ManageCommunityPage({ params, searchParams }: Page
   const t = getDictionary(locale);
   const c = t.community;
   const query = await searchParams;
-  const session = await requireSignedIn(locale);
+  const session = await requireSignedIn(locale, routes.manageCommunity(locale, slug));
   if (!session) {
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10">

@@ -7,8 +7,10 @@ import { eventCardText } from "@/components/event-list-item";
 import { FeedList } from "@/components/feed-list";
 import { FeedPageLink } from "@/components/feed-pagination";
 import { FeedViewToggle } from "@/components/feed-view-toggle";
+import { FilterChips } from "@/components/filter-chips";
 import { FiltersPanel } from "@/components/filters-panel";
 import { LegalIsland } from "@/components/legal-island";
+import { NearMeButton } from "@/components/near-me-button";
 import { SearchBox } from "@/components/search-box";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
@@ -114,6 +116,12 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             </div>
           </div>
 
+          {/* Without opening the panel: what is filtered, and "near me". */}
+          <div className="flex flex-wrap items-center gap-2">
+            {!filter.near && <NearMeButton action={routes.feed(locale)} filter={filter} t={t.filters} />}
+            <FilterChips filter={filter} t={t} locale={locale} />
+          </div>
+
           {/*
             The footer below keeps moving away while the list grows, so the imprint
             floats as on the map (§ 5 DDG). Before the list in the markup, so the Tab
@@ -139,9 +147,14 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
           )}
 
           {feed.items.length === 0 ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">
-              {isEmptyFilter(filter) ? t.feed.empty : t.feed.filteredEmpty}
-            </p>
+            <div className="flex flex-col items-center gap-4 py-16 text-center">
+              <p className="text-sm text-muted-foreground">{isEmptyFilter(filter) ? t.feed.empty : t.feed.filteredEmpty}</p>
+              {!isEmptyFilter(filter) && (
+                <Button asChild size="touch">
+                  <Link href={routes.feed(locale)}>{t.filters.resetFilters}</Link>
+                </Button>
+              )}
+            </div>
           ) : (
             <FeedList
               key={`${filterQuery}:${page}`}

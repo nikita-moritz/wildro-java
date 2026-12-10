@@ -14,10 +14,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { ACTIVITY_ICON, DIFFICULTY_STYLE } from "@/components/activity";
-import { BackLink } from "@/components/back-link";
+import { ACTIVITY_ICON } from "@/components/activity";
+import { EventBackLink } from "@/components/event-back-link";
 import { PriceBadge } from "@/components/price-badge";
-import { EventLinks } from "@/components/event-links";
+import { EventLinks, linkName } from "@/components/event-links";
 import { ReportForm } from "@/components/report-form";
 import { ShareBar } from "@/components/share/share-bar";
 import { EditIsland } from "@/components/own/edit-island";
@@ -31,6 +31,7 @@ import { getEvent, getFeed, type EventPage } from "@/lib/events-api";
 import { defaultCover } from "@/lib/covers";
 import { formatDate, formatDay, formatNumber, formatTime, sameDay } from "@/lib/format";
 import { isLocale, type Locale } from "@/lib/locales";
+import { nextStep, type NextStep } from "@/lib/next-step";
 import { requestTime } from "@/lib/request-time";
 import { routes } from "@/lib/routes";
 import { absoluteUrl, alternatesFor, serialiseJsonLd } from "@/lib/seo";
@@ -38,12 +39,11 @@ import { googleCalendarUrl, shareText } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
 /**
- * The working version's event page: back link, title, chips, cover, a card of
- * facts, the description, and one wide button at the bottom. What stage one
- * does not have is gone: joining and leaving, the places bar, the group chat,
- * the "log in for details" gate, and the report form, since stage one has no
- * network write path at all (SPEC.md §0.1). The wide button signs up with the
- * organiser at the source instead.
+ * The event page. First what is needed to decide, on a phone's first screen:
+ * weekday, date, time, meeting point, difficulty, distance and the one button
+ * for the next step (lib/next-step.ts); then sharing, tags, cover, the other
+ * facts, the description and the links. A past or cancelled event offers no
+ * next step; its source stays linked at the end.
  *
  * Blocking, on purpose: title, canonical and hreflang land in <head> for every
  * client, and a missing event is a real 404 for crawlers.
@@ -108,6 +108,15 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
   // passes, not a flag that would go stale inside a cached response.
   const passed = (await requestTime()) > Date.parse(event.passesAt);
   const cancelled = event.status === "CANCELLED";
+  // Still to come: only then is there something to sign up for, share or plan.
+  const ahead = !cancelled && !passed;
+  const step = ahead ? nextStep(event, groupLinked) : null;
+  // The line SPEC.md §0 requires on every external event: from the source, check it there, and when we last did.
+  const sourceLine = (
+    <p className="text-xs text-muted-foreground">
+      {t.event.sourceNotice} {event.sourceCheckedAt && t.event.lastChecked(formatDay(event.sourceCheckedAt, locale))}
+    </p>
+  );
   const pageUrl = absoluteUrl(routes.event(locale, event.slug));
   // What a post in a chat says about the event, in the page's language.
   const when = `${formatDate(event.startsAt, locale)}, ${formatTime(event.startsAt, locale)}`;
@@ -145,7 +154,7 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
             dangerouslySetInnerHTML={{ __html: serialiseJsonLd(jsonLd(event, locale, t)) }}
           />
 
-          <BackLink href={routes.feed(locale)} label={t.event.back} />
+          <EventBackLink locale={locale} label={t.event.back} />
 
           <h1 lang={textLang} className="text-2xl leading-tight font-bold">
             {event.name}
@@ -162,9 +171,67 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
             </p>
           )}
 
+          <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+            <MetaRow icon={<Calendar className="h-4 w-4" />}>
+              {spansDays && event.endsAt ? (
+                <div>
+                  <p className="font-medium">
+                    {formatDate(event.startsAt, locale)}
+                    <ArrowRight className="mx-1.5 inline h-3.5 w-3.5 text-muted-foreground" />
+                    {formatDate(event.endsAt, locale)}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t.event.startTime}: {formatTime(event.startsAt, locale)}
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <p className="font-medium">{formatDate(event.startsAt, locale)}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {formatTime(event.startsAt, locale)}
+                    {event.endsAt && ` ${t.event.until} ${formatTime(event.endsAt, locale)}`}
+                  </p>
+                </div>
+              )}
+            </MetaRow>
+            <MetaRow icon={<MapPin className="h-4 w-4" />}>
+              <p className="font-medium">{event.placeName || t.event.notSpecified}</p>
+              {/* A link, not an embedded map: nothing is requested from a tile server until someone asks. */}
+              <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="-my-3 inline-flex min-h-11 items-center text-xs font-medium text-primary underline underline-offset-2 lg:my-0 lg:mt-0.5 lg:min-h-0">
+                {t.event.openMap}
+              </a>
+            </MetaRow>
+            <MetaRow icon={<Mountain className="h-4 w-4" />}>
+              <p>
+                <span className="text-muted-foreground">{t.event.difficulty}:&nbsp;</span>
+                <span className="font-medium">{event.difficulty ? t.difficulty[event.difficulty] : t.event.notSpecified}</span>
+              </p>
+            </MetaRow>
+            <MetaRow icon={<Navigation className="h-4 w-4" />}>
+              <p>
+                <span className="text-muted-foreground">{t.event.distance}:&nbsp;</span>
+                <span className="font-medium">
+                  {event.distanceKm === null ? t.event.notSpecified : t.event.kilometres(formatNumber(event.distanceKm, locale))}
+                </span>
+              </p>
+            </MetaRow>
+            {ahead && (
+              <>
+                {step ? (
+                  <NextStepButton step={step} locale={locale} t={t} />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    {t.event.signUp}: {t.event.notSpecified}
+                  </p>
+                )}
+                {event.sourceUrl && sourceLine}
+              </>
+            )}
+          </div>
+
           <div className="flex flex-wrap items-start gap-2">
           {/* Only for what is still ahead: nobody shares or plans a past or cancelled outing. */}
-          {!cancelled && !passed && (
+          {ahead && (
             <ShareBar
               title={event.name}
               line={`${when} · ${event.placeName}`}
@@ -201,12 +268,6 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
               <ActivityIcon className="h-3 w-3 text-muted-foreground" />
               {t.activity[event.activityType]}
             </Chip>
-            {event.difficulty && (
-              <Chip className={DIFFICULTY_STYLE[event.difficulty].chip}>
-                <Mountain className="h-3 w-3" />
-                {t.difficulty[event.difficulty]}
-              </Chip>
-            )}
             <PriceBadge
               amount={event.price?.amount ?? null}
               currency={event.price?.currency ?? null}
@@ -214,12 +275,6 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
               labels={t.price}
               className="px-3 py-1 text-xs"
             />
-            {event.distanceKm !== null && (
-              <Chip>
-                <Navigation className="h-3 w-3 text-muted-foreground" />
-                {t.event.kilometres(formatNumber(event.distanceKm, locale))}
-              </Chip>
-            )}
             {event.elevationGainM !== null && (
               <Chip>
                 <TrendingUp className="h-3 w-3 text-muted-foreground" />
@@ -272,35 +327,6 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
           )}
 
           <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
-            <MetaRow icon={<Calendar className="h-4 w-4" />}>
-              {spansDays && event.endsAt ? (
-                <div>
-                  <p className="font-medium">
-                    {formatDate(event.startsAt, locale)}
-                    <ArrowRight className="mx-1.5 inline h-3.5 w-3.5 text-muted-foreground" />
-                    {formatDate(event.endsAt, locale)}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {t.event.startTime}: {formatTime(event.startsAt, locale)}
-                  </p>
-                </div>
-              ) : (
-                <div>
-                  <p className="font-medium">{formatDate(event.startsAt, locale)}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {formatTime(event.startsAt, locale)}
-                    {event.endsAt && ` ${t.event.until} ${formatTime(event.endsAt, locale)}`}
-                  </p>
-                </div>
-              )}
-            </MetaRow>
-            <MetaRow icon={<MapPin className="h-4 w-4" />}>
-              <p className="font-medium">{event.placeName}</p>
-              {/* A link, not an embedded map: nothing is requested from a tile server until someone asks. */}
-              <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="-my-3 inline-flex min-h-11 items-center text-xs font-medium text-primary underline underline-offset-2 lg:my-0 lg:mt-0.5 lg:min-h-0">
-                {t.event.openMap}
-              </a>
-            </MetaRow>
             <MetaRow icon={<User className="h-4 w-4" />}>
               <p>
                 <span className="text-muted-foreground">{t.event.organizer}:&nbsp;</span>
@@ -321,22 +347,6 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
                 <span className="font-medium">{t.activity[event.activityType]}</span>
               </p>
             </MetaRow>
-            {event.difficulty && (
-              <MetaRow icon={<Mountain className="h-4 w-4" />}>
-                <p>
-                  <span className="text-muted-foreground">{t.event.difficulty}:&nbsp;</span>
-                  <span className="font-medium">{t.difficulty[event.difficulty]}</span>
-                </p>
-              </MetaRow>
-            )}
-            {event.distanceKm !== null && (
-              <MetaRow icon={<Navigation className="h-4 w-4" />}>
-                <p>
-                  <span className="text-muted-foreground">{t.event.distance}:&nbsp;</span>
-                  <span className="font-medium">{t.event.kilometres(formatNumber(event.distanceKm, locale))}</span>
-                </p>
-              </MetaRow>
-            )}
             {event.elevationGainM !== null && (
               <MetaRow icon={<TrendingUp className="h-4 w-4" />}>
                 <p>
@@ -362,15 +372,10 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
           <EventLinks heading={t.event.eventLinks} links={event.eventLinks} />
           <EventLinks heading={t.event.communityLinks} links={event.communityLinks} />
 
-          {event.sourceUrl && (
+          {!ahead && event.sourceUrl && (
             <div className="flex flex-col gap-2">
-              {/* The line SPEC.md §0 requires on every external event: from the source, check it there, and when we last did. */}
-              <p className="text-xs text-muted-foreground">
-                {t.event.sourceNotice}{" "}
-                {event.sourceCheckedAt && t.event.lastChecked(formatDay(event.sourceCheckedAt, locale))}
-              </p>
-              {/* nofollow: the link is attribution and the way to sign up, not an endorsement. */}
-              <Button asChild size="touch" className="w-full">
+              {sourceLine}
+              <Button asChild variant="outline" size="touch" className="w-full">
                 <a href={event.sourceUrl} target="_blank" rel="nofollow noopener noreferrer">
                   {t.event.toSource}
                   <ExternalLink className="h-4 w-4" />
@@ -390,6 +395,31 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
       </main>
       <SiteFooter locale={locale} t={t} variant="compact" />
     </>
+  );
+}
+
+/** The page's one main button. nofollow: attribution and the way to sign up, not an endorsement. */
+function NextStepButton({ step, locale, t }: { step: NextStep; locale: Locale; t: Dictionary }) {
+  const label =
+    step.kind === "group"
+      ? t.event.toGroup
+      : step.kind === "source"
+        ? t.event.toSource
+        : (step.kind === "event-link" ? t.event.toEventLink : t.event.toCommunityLink)(linkName(step.link));
+  return (
+    <Button asChild size="touch" className="w-full">
+      {step.kind === "group" ? (
+        <Link href={routes.community(locale, step.slug)}>
+          {label}
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      ) : (
+        <a href={step.link.url} target="_blank" rel="nofollow noopener noreferrer">
+          {label}
+          <ExternalLink className="h-4 w-4" />
+        </a>
+      )}
+    </Button>
   );
 }
 

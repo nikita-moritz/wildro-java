@@ -42,7 +42,7 @@ export default async function ModerateCommunitiesPage({ params, searchParams }: 
   const m = t.moderation;
   const query = await searchParams;
   const q = typeof query.q === "string" ? query.q.slice(0, 100) : "";
-  const session = await requireSignedIn(locale);
+  const session = await requireSignedIn(locale, routes.moderationCommunities(locale));
   if (session && !moderates(session.me.roles)) {
     notFound();
   }

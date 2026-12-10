@@ -133,7 +133,7 @@ export default async function CommunityPage({ params }: PageProps<"/[locale]/com
           locale={locale}
           active={active}
           t={t.community}
-          signInHref={routes.signIn(locale)}
+          signInHref={routes.signIn(locale, routes.community(locale, community.slug))}
           manageHref={routes.manageCommunity(locale, community.slug)}
         />
 

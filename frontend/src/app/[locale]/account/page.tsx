@@ -41,7 +41,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
   const query = await searchParams;
   const session = await currentSession();
   if (session.state === "signed-out") {
-    redirect(routes.signIn(locale));
+    redirect(routes.signIn(locale, routes.account(locale)));
   }
   const clientId = elvixClientId();
   if (session.state === "unavailable" || !clientId) {
@@ -68,7 +68,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
 
   return (
     <ElvixShell clientId={clientId} locale={locale}>
-      <LifecycleControl target={routes.signIn(locale)} />
+      <LifecycleControl target={routes.signIn(locale, routes.account(locale))} />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10">
         <div className="flex items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight">{t.accountTitle}</h1>

@@ -35,7 +35,7 @@ export default async function ModerationPage({ params, searchParams }: PageProps
   }
   const t = getDictionary(locale);
   const query = await searchParams;
-  const session = await requireSignedIn(locale);
+  const session = await requireSignedIn(locale, routes.moderation(locale));
   if (session && !moderates(session.me.roles)) {
     notFound();
   }

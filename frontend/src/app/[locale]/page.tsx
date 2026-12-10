@@ -16,9 +16,10 @@ import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
 
 /**
- * The landing page: find an event (hero, "coming up next", "how it works"), then
- * make your own (create an event, start a group, share them). Signing in is
- * asked on the way, by the pages these buttons lead to.
+ * The landing page: what the site is, one main action and the next events on the
+ * first screen; below them, briefly, how it works and making your own (create an
+ * event, start a group, share them). Signing in is asked on the way, by the pages
+ * these buttons lead to.
  */
 
 const PREVIEW_COUNT = 6;
@@ -50,43 +51,39 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <>
       <main className="flex-1">
-        <section className="relative overflow-hidden border-b">
-          <div className="relative mx-auto w-full max-w-5xl px-4 pt-16 pb-16 sm:pt-24">
-            <span className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/60 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
-              {l.kicker}
-            </span>
-
-            <h1 className="mt-6 max-w-3xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-6xl">
+        {/* Short, so the first event is on the first screen of a phone and a laptop alike. */}
+        <section className="border-b">
+          <div className="mx-auto w-full max-w-5xl px-4 pt-4 pb-6 sm:pt-6">
+            <h1 className="max-w-3xl text-3xl leading-[1.1] font-bold tracking-tight sm:text-5xl">
               {l.title1} <span className="text-primary">{l.title2}</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">{l.subtitle}</p>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">{l.subtitle}</p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
               <Button asChild size="lg" className="h-12 gap-2 px-6 text-base">
                 <Link href={routes.map(locale)}>
                   {l.primaryCta}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 gap-2 px-6 text-base">
-                <Link href={routes.newEvent(locale)}>
-                  <CalendarPlus className="h-4 w-4" />
-                  {l.secondaryCta}
-                </Link>
-              </Button>
+              {/* A link, not a second button: one main action. */}
+              <Link
+                href={routes.newEvent(locale)}
+                prefetch={false}
+                className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+              >
+                <CalendarPlus className="h-4 w-4" />
+                {l.secondaryCta}
+              </Link>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-5xl px-4 py-16">
-          <div className="mb-6 flex items-end justify-between gap-4">
+        <section className="mx-auto w-full max-w-5xl px-4 py-6">
+          <div className="mb-4 flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight">{l.upcomingTitle}</h2>
+              <h2 className="text-xl font-bold tracking-tight">{l.upcomingTitle}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{l.upcomingSubtitle}</p>
             </div>
             <Link
@@ -112,22 +109,17 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </section>
 
         <section className="border-y bg-muted/30">
-          <div className="mx-auto w-full max-w-5xl px-4 py-16">
-            <h2 className="text-2xl font-bold tracking-tight">{l.featuresTitle}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{l.featuresSubtitle}</p>
-            <ol className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mx-auto w-full max-w-5xl px-4 py-8">
+            <h2 className="text-xl font-bold tracking-tight">{l.featuresTitle}</h2>
+            <ol className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4">
               {l.features.map((feature, index) => {
                 const Icon = STEP_ICONS[index] ?? MapPin;
                 return (
-                  <li key={feature.title} className="relative pl-11">
-                    <span className="absolute top-0 left-0 flex h-8 w-8 items-center justify-center rounded-lg border bg-card">
-                      <Icon className="h-4 w-4 text-primary" />
+                  <li key={feature} className="flex items-center gap-3 text-sm font-medium">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-card">
+                      <Icon className="h-4 w-4 text-primary" aria-hidden />
                     </span>
-                    <span className="text-xs font-semibold text-primary/70 tabular-nums">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <p className="mt-0.5 font-semibold">{feature.title}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{feature.description}</p>
+                    {feature}
                   </li>
                 );
               })}
@@ -135,27 +127,30 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-5xl px-4 py-16">
-          <h2 className="text-2xl font-bold tracking-tight">{l.organiseTitle}</h2>
+        <section className="mx-auto w-full max-w-5xl px-4 py-8">
+          <h2 className="text-xl font-bold tracking-tight">{l.organiseTitle}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{l.organiseSubtitle}</p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+          <ul className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
             {l.organise.map((item, index) => {
               const Icon = ORGANISE_ICONS[index] ?? CalendarPlus;
               return (
-                <li key={item.title} className="rounded-2xl border bg-card p-5">
-                  <Icon className="h-5 w-5 text-primary" />
-                  <p className="mt-3 font-semibold">{item.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
+                <li key={item} className="flex items-center gap-2 text-sm font-medium">
+                  <Icon className="h-4 w-4 text-primary" aria-hidden />
+                  {item}
                 </li>
               );
             })}
           </ul>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild className="h-11 px-5">
-              <Link href={routes.newEvent(locale)}>{l.secondaryCta}</Link>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild variant="outline" className="h-11 px-5">
+              <Link href={routes.newEvent(locale)} prefetch={false}>
+                {l.secondaryCta}
+              </Link>
             </Button>
             <Button asChild variant="outline" className="h-11 px-5">
-              <Link href={routes.newCommunity(locale)}>{l.organiseGroup}</Link>
+              <Link href={routes.newCommunity(locale)} prefetch={false}>
+                {l.organiseGroup}
+              </Link>
             </Button>
           </div>
         </section>

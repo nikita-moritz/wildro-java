@@ -32,7 +32,7 @@ export default async function EditEventPage({ params, searchParams }: PageProps<
   }
   const t = getDictionary(locale);
   const query = await searchParams;
-  const session = await requireSignedIn(locale);
+  const session = await requireSignedIn(locale, routes.editEvent(locale, slug));
   if (!session) {
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10">

@@ -8,7 +8,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { DateField } from "@/components/date-field";
 import { Button } from "@/components/ui/button";
 import type { FeedFilter } from "@/lib/feed-filter";
-import { EMPTY_FILTER, PRICE_CHOICES, RADIUS_OPTIONS_KM, filterToParams, roundCoordinate, type PriceChoice } from "@/lib/feed-filter";
+import { DEFAULT_RADIUS_KM, EMPTY_FILTER, PRICE_CHOICES, RADIUS_OPTIONS_KM, filterToParams, type PriceChoice } from "@/lib/feed-filter";
+import { askPosition } from "@/lib/geolocation";
 import type { Locale } from "@/lib/locales";
 import { ACTIVITY_TYPES, DIFFICULTIES, type ActivityType, type Difficulty } from "@/lib/vocabulary";
 import { cn } from "@/lib/utils";
@@ -149,22 +150,10 @@ export function FiltersPanel({
     go("");
   }
 
-  function locate() {
-    if (!("geolocation" in navigator)) {
-      setLocation({ state: "denied" });
-      return;
-    }
+  async function locate() {
     setLocation({ state: "locating" });
-    navigator.geolocation.getCurrentPosition(
-      (position) =>
-        setLocation({
-          state: "on",
-          lat: roundCoordinate(position.coords.latitude),
-          lon: roundCoordinate(position.coords.longitude),
-        }),
-      () => setLocation({ state: "denied" }),
-      { maximumAge: 600_000, timeout: 10_000 },
-    );
+    const position = await askPosition();
+    setLocation(position ? { state: "on", ...position } : { state: "denied" });
   }
 
   return (
@@ -288,7 +277,7 @@ export function FiltersPanel({
                 type="button"
                 variant={location.state === "on" ? "default" : "outline"}
                 size="sm"
-                onClick={location.state === "on" ? () => setLocation({ state: "off" }) : locate}
+                onClick={location.state === "on" ? () => setLocation({ state: "off" }) : () => void locate()}
                 className="h-11 gap-1.5 lg:h-8"
               >
                 <LocateFixed className="h-4 w-4" />
@@ -298,7 +287,7 @@ export function FiltersPanel({
               {location.state === "on" && (
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   {t.radius}
-                  <select name="radiusKm" defaultValue={shown.near?.radiusKm ?? 25} className={cn(INPUT, "w-auto")}>
+                  <select name="radiusKm" defaultValue={shown.near?.radiusKm ?? DEFAULT_RADIUS_KM} className={cn(INPUT, "w-auto")}>
                     {RADIUS_OPTIONS_KM.map((km) => (
                       <option key={km} value={km}>
                         {km} km
