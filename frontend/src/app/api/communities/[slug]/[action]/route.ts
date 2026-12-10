@@ -20,7 +20,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/comm
   const back = publicPage ? routes.community(locale, slug) : routes.manageCommunity(locale, slug);
   const session = await currentSession();
   if (session.state === "signed-out") {
-    return seeOther(routes.signIn(locale));
+    return seeOther(routes.signIn(locale, back));
   }
   if (session.state === "unavailable") {
     return seeOther(`${back}?error=UNAVAILABLE`);

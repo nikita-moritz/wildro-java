@@ -27,7 +27,7 @@ export default async function MyCommunitiesPage({ params }: PageProps<"/[locale]
     notFound();
   }
   const t = getDictionary(locale);
-  const session = await requireSignedIn(locale);
+  const session = await requireSignedIn(locale, routes.myCommunities(locale));
   const mine = session ? await myCommunities(session.jwt) : null;
 
   return (

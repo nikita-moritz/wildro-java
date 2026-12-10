@@ -26,7 +26,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/mode
   };
   const session = await currentSession();
   if (session.state === "signed-out") {
-    return seeOther(routes.signIn(locale));
+    return seeOther(routes.signIn(locale, routes.moderationCommunities(locale)));
   }
   if (session.state === "unavailable") {
     return seeOther(back("error", "UNAVAILABLE"));

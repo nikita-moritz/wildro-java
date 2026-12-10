@@ -8,7 +8,7 @@ import { getDictionary } from "@/lib/dictionaries";
 import { elvixClientId } from "@/lib/env";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
-import { returnPath } from "@/lib/signed-in-page";
+import { returnPath } from "@/lib/return-path";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/sign-in">): Promise<Metadata> {
   const { locale } = await params;
@@ -32,7 +32,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
   }
   const t = getDictionary(locale).auth;
   // Back to where the person was headed (the event editor, say), or the account.
-  const next = returnPath(locale, (await searchParams).next);
+  const next = returnPath((await searchParams).next, routes.account(locale));
   // The clientId is configuration of the running server, not of the build: CI
   // builds without it, and a prerender would bake "not available" in for good.
   await connection();

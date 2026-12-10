@@ -15,7 +15,7 @@ export async function POST(request: Request): Promise<Response> {
   const locale = localeOf(form);
   const session = await currentSession();
   if (session.state === "signed-out") {
-    return seeOther(routes.signIn(locale));
+    return seeOther(routes.signIn(locale, nextPath(form, locale) ?? routes.account(locale)));
   }
   if (session.state === "unavailable") {
     return seeOther(`${routes.account(locale)}?error=failed`);

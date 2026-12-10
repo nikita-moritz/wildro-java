@@ -7,6 +7,7 @@ import "../globals.css";
 
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { InstallPrompt } from "@/components/install-prompt";
+import { NavigationTrail } from "@/components/navigation-trail";
 import { SiteHeader, SiteHeaderBar } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { getDictionary } from "@/lib/dictionaries";
@@ -76,9 +77,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <Suspense fallback={<SiteHeaderBar locale={locale} t={headerText} />}>
             <SiteHeader locale={locale} t={headerText} />
           </Suspense>
+          {/* In the page's flow, above its content: it covers no button. */}
+          <InstallPrompt t={t.install} icon={`${brand().icons}/icon-192.png`} />
           {children}
         </ThemeProvider>
-        <InstallPrompt t={t.install} icon={`${brand().icons}/icon-192.png`} />
+        <Suspense fallback={null}>
+          <NavigationTrail />
+        </Suspense>
         <AnalyticsTracker />
       </body>
     </html>

@@ -26,7 +26,7 @@ export default async function NewCommunityPage({ params }: PageProps<"/[locale]/
     notFound();
   }
   const t = getDictionary(locale);
-  const session = await requireSignedIn(locale);
+  const session = await requireSignedIn(locale, routes.newCommunity(locale));
   // Asked up front, on this page, rather than after the form is filled in.
   const needsName = !!session && !session.me.displayName;
   const needsTerms = !!session && !session.me.terms.upToDate;

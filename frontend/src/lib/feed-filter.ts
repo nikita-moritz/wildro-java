@@ -53,6 +53,9 @@ export const MAX_QUERY_LENGTH = 100;
 
 export const RADIUS_OPTIONS_KM = [10, 25, 50, 100] as const;
 
+/** The radius of "near me" until the visitor picks another. */
+export const DEFAULT_RADIUS_KM = 25;
+
 type Params = Record<string, string | string[] | undefined>;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

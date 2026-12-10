@@ -29,6 +29,11 @@ function hostOf(url: string): string {
   return new URL(url).hostname.replace(/^www\./, "");
 }
 
+/** What to call a link: its network, or the host it leads to. */
+export function linkName(link: Link): string {
+  return link.network === "OTHER" ? hostOf(link.url) : NETWORK[link.network].name;
+}
+
 export function EventLinks({ heading, links }: { heading: string; links: Link[] }) {
   if (links.length === 0) {
     return null;
@@ -49,14 +54,14 @@ export function EventLinks({ heading, links }: { heading: string; links: Link[] 
               {link.network === "OTHER" ? (
                 <>
                   <Link2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  {hostOf(link.url)}
+                  {linkName(link)}
                 </>
               ) : (
                 <>
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill={`#${NETWORK[link.network].icon.hex}`} aria-hidden="true">
                     <path d={NETWORK[link.network].icon.path} />
                   </svg>
-                  {NETWORK[link.network].name}
+                  {linkName(link)}
                 </>
               )}
             </a>

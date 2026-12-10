@@ -3,7 +3,7 @@
 import { CalendarCheck, Check, List, Map as MapIcon, Menu, Monitor, Moon, Sun, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 
 import { LanguageMenu } from "@/components/language-menu";
@@ -12,20 +12,24 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import type { Dictionary } from "@/lib/dictionaries";
 import { footerLinks } from "@/lib/footer-links";
 import type { Locale } from "@/lib/locales";
+import { getServerTrail, getTrail, subscribeTrail } from "@/lib/navigation-trail";
 import { routes } from "@/lib/routes";
 import { useMounted } from "@/lib/use-mounted";
+import { useSignedIn } from "@/lib/use-signed-in";
 import { cn } from "@/lib/utils";
 
 /**
  * The working version's navigation: logo, Map, Events and Groups, the language menu,
- * the theme menu and the account link, a hamburger on mobile. Language and theme
+ * the theme menu and the account link, a hamburger on mobile, where the section
+ * you are in stands beside the logo. Language and theme
  * are menus of the same kind, opening downwards; in the mobile panel the account
  * is a labelled row like the sections, not a bare icon.
  *
- * The account link is the same for everyone and does not know whether anyone
- * is signed in: knowing would mean reading the session on every page, and
- * every public page would stop being a cached render. The account page itself
- * sends a signed-out visitor on to the sign-in page.
+ * The pages are cached renders, the same for everyone, so the bar asks from the
+ * browser whether anyone is signed in (lib/use-signed-in.ts). A guest gets
+ * "Sign in", which leads back to this page; "My events" shows once a session is
+ * known. Until then the account link stands, and the account page sends a
+ * guest on to sign in.
  *
  * Drawn as islands (owner's call, 2026-10-20): every item is its own pill on a
  * transparent bar, so on the map page the bar floats over the map with nothing
@@ -74,6 +78,10 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
   const [, , section = "", sub = ""] = pathname.split("/");
   const onMap = section === "map";
   const onMyEvents = section === "account" && sub === "events";
+  const signedIn = useSignedIn();
+  // The whole address, query included, for the way back from signing in.
+  const { current } = useSyncExternalStore(subscribeTrail, getTrail, getServerTrail);
+  const here = current.split("?")[0] === pathname ? current : pathname;
   // "/de" only; an unknown path (the fallback before it is read) lights nothing.
   const onHome = pathname !== "" && section === "";
 
@@ -86,29 +94,41 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
       icon: Users,
       active: section === "communities" || section === "community",
     },
-    // Personal: never prefetched, the page behind it reads the session; a guest signs in first.
-    { href: routes.myEvents(locale), label: t.nav.myEvents, icon: CalendarCheck, active: onMyEvents, personal: true },
+    // Personal: never prefetched, the page behind it reads the session.
+    ...(signedIn
+      ? [{ href: routes.myEvents(locale), label: t.nav.myEvents, icon: CalendarCheck, active: onMyEvents, personal: true }]
+      : []),
   ];
 
+  const guest = signedIn === false;
   const accountActive = (section === "account" && !onMyEvents) || section === "sign-in" || section === "moderation";
+  // On the sign-in page itself the link stays put, or it would lose the way back already in the address.
+  const signInHref = section === "sign-in" && here ? here : routes.signIn(locale, here || undefined);
+  const account = {
+    href: guest ? signInHref : routes.account(locale),
+    label: guest ? t.nav.signIn : t.nav.account,
+  };
   const accountLink = (
     <Link
-      href={routes.account(locale)}
-      aria-label={t.nav.account}
-      title={t.nav.account}
+      href={account.href}
+      aria-label={account.label}
+      title={account.label}
       aria-current={accountActive ? "page" : undefined}
       // A plain link, never prefetched: the page behind it reads the session.
       prefetch={false}
       onClick={close}
       className={cn(
         PILL,
-        "w-11 justify-center lg:w-10",
+        guest ? "gap-1.5 px-4 text-sm font-medium" : "w-11 justify-center lg:w-10",
         accountActive ? "border-primary/30 bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
       )}
     >
-      <UserRound className="h-4 w-4" />
+      <UserRound className="h-4 w-4" /> {guest && account.label}
     </Link>
   );
+
+  // Where you are, for the phone's bar, where the sections are behind the menu.
+  const currentSection = links.find((link) => link.active) ?? (accountActive ? { ...account, icon: UserRound } : null);
 
   const languageMenu = (align: "start" | "end") => (
     <LanguageMenu
@@ -145,6 +165,18 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
               {t.site.name}
             </span>
           </Link>
+
+          {currentSection && (
+            <Link
+              href={currentSection.href}
+              prefetch={false}
+              aria-current="page"
+              onClick={close}
+              className={cn(PILL, "pointer-events-auto gap-1.5 border-primary/30 bg-primary px-4 text-sm font-medium text-primary-foreground lg:hidden")}
+            >
+              <currentSection.icon className="h-4 w-4" /> {currentSection.label}
+            </Link>
+          )}
 
           <nav className="hidden items-center gap-1.5 lg:flex">
             {links.map(({ href, label, icon: Icon, active, personal }) => (
@@ -205,7 +237,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
             </Link>
           ))}
           <Link
-            href={routes.account(locale)}
+            href={account.href}
             prefetch={false}
             onClick={close}
             aria-current={accountActive ? "page" : undefined}
@@ -214,7 +246,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
               accountActive ? "border-primary/30 bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
             )}
           >
-            <UserRound className="h-4 w-4" /> {t.nav.account}
+            <UserRound className="h-4 w-4" /> {account.label}
           </Link>
           <div className="flex items-center gap-2 border-t pt-3">
             {languageMenu("start")}

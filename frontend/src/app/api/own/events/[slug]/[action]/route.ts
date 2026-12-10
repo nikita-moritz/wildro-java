@@ -19,11 +19,11 @@ export async function POST(request: Request, { params }: RouteContext<"/api/own/
   if (!ACTIONS.has(action)) {
     return seeOther(routes.myEvents(locale));
   }
+  const page = routes.editEvent(locale, slug);
   const session = await currentSession();
   if (session.state === "signed-out") {
-    return seeOther(routes.signIn(locale));
+    return seeOther(routes.signIn(locale, page));
   }
-  const page = routes.editEvent(locale, slug);
   if (session.state === "unavailable") {
     return seeOther(`${page}?error=UNAVAILABLE`);
   }

@@ -1,7 +1,8 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { exchangeForJwt, fromThisSite, SESSION_MAX_AGE, sessionCookie } from "@/lib/session";
+import { exchangeForJwt, fromThisSite, SESSION_COOKIE, SESSION_MAX_AGE, sessionCookie } from "@/lib/session";
 
 /**
  * POST /api/auth/session {token}: the sign-in form hands over the session token
@@ -25,4 +26,14 @@ export async function POST(request: Request): Promise<Response> {
   const response = new NextResponse(null, { status: 204 });
   response.cookies.set(sessionCookie(parsed.data.token, SESSION_MAX_AGE));
   return response;
+}
+
+/**
+ * GET /api/auth/session: whether this browser carries a session, for the header
+ * on cached public pages. The cookie's presence only, without asking elvix: it
+ * decides which links are shown, never who may do what.
+ */
+export async function GET(): Promise<Response> {
+  const signedIn = (await cookies()).has(SESSION_COOKIE);
+  return Response.json({ signedIn }, { headers: { "Cache-Control": "no-store" } });
 }

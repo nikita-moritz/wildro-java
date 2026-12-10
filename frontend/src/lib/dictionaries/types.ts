@@ -34,10 +34,10 @@ export interface Dictionary {
     account: string;
     communities: string;
     myEvents: string;
+    signIn: string;
     theme: { toggle: string; light: string; dark: string; system: string };
   };
   home: {
-    kicker: string;
     title1: string;
     title2: string;
     subtitle: string;
@@ -45,14 +45,13 @@ export interface Dictionary {
     secondaryCta: string;
     organiseTitle: string;
     organiseSubtitle: string;
-    organise: ReadonlyArray<{ title: string; description: string }>;
+    organise: readonly string[];
     organiseGroup: string;
     upcomingTitle: string;
     upcomingSubtitle: string;
     upcomingCta: string;
     featuresTitle: string;
-    featuresSubtitle: string;
-    features: ReadonlyArray<{ title: string; description: string }>;
+    features: readonly string[];
     emptyTitle: string;
     emptySubtitle: string;
   };
@@ -101,6 +100,18 @@ export interface Dictionary {
     apply: string;
     reset: string;
     close: string;
+    /** Names the chips of the filters in force, above the list. */
+    active: string;
+    /** Read out after a chip's own name: pressing it takes the filter off. */
+    remove: string;
+    resetAll: string;
+    /** The button of an empty result. */
+    resetFilters: string;
+    /** Chip texts; they carry {date} or {km}, since a function cannot cross into the filters panel. */
+    chipFrom: string;
+    chipTo: string;
+    chipMinKm: string;
+    chipMaxKm: string;
   };
   map: {
     title: string;
@@ -144,6 +155,11 @@ export interface Dictionary {
     sourceNotice: string;
     lastChecked: (date: string) => string;
     toSource: string;
+    toEventLink: (name: string) => string;
+    toCommunityLink: (name: string) => string;
+    toGroup: string;
+    signUp: string;
+    notSpecified: string;
     cancelled: string;
     past: string;
     upcomingInstead: string;
@@ -161,7 +177,7 @@ export interface Dictionary {
   /** A group or event that only tries the site out, marked by the operator (owner's call, 2026-12-02). */
   testEntry: { badge: string; event: string; community: string };
   /** The offer to add wildro to a phone's home screen. */
-  install: { title: string; body: string; iosSteps: [string, string, string]; install: string; gotIt: string; close: string };
+  install: { title: string; body: string; how: string; iosSteps: [string, string, string]; install: string; close: string };
   footer: {
     legalNotice: string;
     privacy: string;
