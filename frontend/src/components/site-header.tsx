@@ -77,17 +77,33 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
   // "/de" only; an unknown path (the fallback before it is read) lights nothing.
   const onHome = pathname !== "" && section === "";
 
+  // The sections in the order the header shows them; going to one further left
+  // brings the page in from the left, further right from the right (owner's call,
+  // 2026-12-10). Between the map and the events list the list island grows instead.
+  const here = onHome ? 0 : onMap ? 1 : section === "events" ? 2 : section === "communities" ? 3 : onMyEvents ? 4 : -1;
+  const slide = (to: number): string[] => {
+    if ((here === 1 && to === 2) || (here === 2 && to === 1)) {
+      return ["list-grow"];
+    }
+    if (to === here) {
+      return [];
+    }
+    // Anywhere else (an event, the account) the home page is to the left of it and the rest to the right.
+    return [to < here || (here === -1 && to === 0) ? "nav-from-left" : "nav-from-right"];
+  };
+
   const links = [
-    { href: routes.map(locale), label: t.nav.map, icon: MapIcon, active: onMap },
-    { href: routes.feed(locale), label: t.nav.events, icon: List, active: section === "events" || section === "event" },
+    { href: routes.map(locale), label: t.nav.map, icon: MapIcon, active: onMap, types: slide(1) },
+    { href: routes.feed(locale), label: t.nav.events, icon: List, active: section === "events" || section === "event", types: slide(2) },
     {
       href: routes.communities(locale),
       label: t.nav.communities,
       icon: Users,
       active: section === "communities" || section === "community",
+      types: slide(3),
     },
     // Personal: never prefetched, the page behind it reads the session; a guest signs in first.
-    { href: routes.myEvents(locale), label: t.nav.myEvents, icon: CalendarCheck, active: onMyEvents, personal: true },
+    { href: routes.myEvents(locale), label: t.nav.myEvents, icon: CalendarCheck, active: onMyEvents, personal: true, types: slide(4) },
   ];
 
   const accountActive = (section === "account" && !onMyEvents) || section === "sign-in" || section === "moderation";
@@ -133,6 +149,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
           {/* The home page's item: it lights like every other section when you are on it. */}
           <Link
             href={routes.home(locale)}
+            transitionTypes={slide(0)}
             aria-current={onHome ? "page" : undefined}
             className={cn(
               PILL,
@@ -147,10 +164,11 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
           </Link>
 
           <nav className="hidden items-center gap-1.5 lg:flex">
-            {links.map(({ href, label, icon: Icon, active, personal }) => (
+            {links.map(({ href, label, icon: Icon, active, personal, types }) => (
               <Link
                 key={href}
                 href={href}
+                transitionTypes={types}
                 prefetch={personal ? false : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
@@ -189,10 +207,11 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
       {open && (
         // Over the page, not in its flow: opening the menu must not push the map or the list down.
         <div className="pointer-events-auto absolute inset-x-3 top-full flex flex-col gap-2 rounded-2xl border bg-card/95 p-3 shadow-xl backdrop-blur lg:hidden">
-          {links.map(({ href, label, icon: Icon, active, personal }) => (
+          {links.map(({ href, label, icon: Icon, active, personal, types }) => (
             <Link
               key={href}
               href={href}
+              transitionTypes={types}
               prefetch={personal ? false : undefined}
               onClick={close}
               aria-current={active ? "page" : undefined}

@@ -299,12 +299,75 @@
   }
 }
 
-::view-transition-old(root) {
+:root:active-view-transition-type(list-grow)::view-transition-old(root) {
   animation: none;
 }
 
-::view-transition-new(root) {
+:root:active-view-transition-type(list-grow)::view-transition-new(root) {
   animation: list-fade-in 220ms ease-out 420ms both;
+}
+
+/*
+  Between the header's sections (owner's call, 2026-12-10): the page comes in
+  from the side its section sits on in the header, the old one moves a little the
+  other way and fades. The header is outside the sliding part and stays put.
+*/
+::view-transition-group(.slide-from-left),
+::view-transition-group(.slide-from-right) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(.slide-from-left),
+::view-transition-new(.slide-from-left),
+::view-transition-old(.slide-from-right),
+::view-transition-new(.slide-from-right) {
+  height: 100%;
+  object-fit: none;
+  object-position: top;
+}
+
+::view-transition-new(.slide-from-right) {
+  animation: page-in-from-right 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-old(.slide-from-right) {
+  animation: page-out-to-left 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(.slide-from-left) {
+  animation: page-in-from-left 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-old(.slide-from-left) {
+  animation: page-out-to-right 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* From the screen's edge, whatever the width of the page's own column. */
+@keyframes page-in-from-right {
+  from {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes page-in-from-left {
+  from {
+    transform: translateX(-100vw);
+  }
+}
+
+@keyframes page-out-to-left {
+  to {
+    transform: translateX(-25vw);
+    opacity: 0;
+  }
+}
+
+@keyframes page-out-to-right {
+  to {
+    transform: translateX(25vw);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

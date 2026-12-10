@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 
 import "../globals.css";
 
@@ -76,7 +76,17 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <Suspense fallback={<SiteHeaderBar locale={locale} t={headerText} />}>
             <SiteHeader locale={locale} t={headerText} />
           </Suspense>
-          {children}
+          {/*
+            The page under the header: going between the header's sections it slides
+            in from the side the section sits on (site-header.tsx, globals.css). The
+            header stays where it is; any other change of page does not move.
+          */}
+          <ViewTransition
+            default="none"
+            update={{ "nav-from-left": "slide-from-left", "nav-from-right": "slide-from-right", default: "none" }}
+          >
+            {children}
+          </ViewTransition>
         </ThemeProvider>
         <InstallPrompt t={t.install} icon={`${brand().icons}/icon-192.png`} />
         <AnalyticsTracker />
