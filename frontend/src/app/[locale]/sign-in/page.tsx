@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import { ElvixShell } from "@/components/auth/elvix-shell";
 import { SignInPanel } from "@/components/auth/sign-in-panel";
+import { FLOATING_LEGAL_ISLAND, LegalIsland } from "@/components/legal-island";
 import { getDictionary } from "@/lib/dictionaries";
 import { elvixClientId } from "@/lib/env";
 import { isLocale } from "@/lib/locales";
@@ -57,6 +58,8 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
           {t.unavailable}
         </p>
       )}
+      {/* No footer here: the imprint floats, one click away (§ 5 DDG). */}
+      <LegalIsland locale={locale} t={getDictionary(locale)} className={FLOATING_LEGAL_ISLAND} />
     </main>
   );
 }

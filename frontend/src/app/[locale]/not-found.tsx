@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
+import { FLOATING_LEGAL_ISLAND, LegalIsland } from "@/components/legal-island";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/dictionaries";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/locales";
@@ -23,6 +24,8 @@ export default function NotFound() {
       <Button asChild size="lg">
         <Link href={routes.feed(locale)}>{t.notFound.back}</Link>
       </Button>
+      {/* No footer here: the imprint floats, one click away (§ 5 DDG). */}
+      <LegalIsland locale={locale} t={t} className={FLOATING_LEGAL_ISLAND} />
     </main>
   );
 }
