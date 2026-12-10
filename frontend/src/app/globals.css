@@ -453,14 +453,6 @@
   animation: list-fade-out 0.2s ease-out both;
 }
 
-/* The event map's layer button (components/event-map.tsx), drawn like Mapbox's own. */
-.map-layer-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #333;
-}
-
 /* On a touch screen the map's buttons are big enough for a finger. */
 @media (pointer: coarse) {
   .mapboxgl-ctrl-group button {

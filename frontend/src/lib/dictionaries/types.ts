@@ -472,6 +472,9 @@ export interface MapControlsText {
   zoomOut: string;
   locate: string;
   locateUnavailable: string;
+  /** The layer button's name; the three below name the layers. */
+  layers: string;
   standard: string;
   satellite: string;
+  relief: string;
 }

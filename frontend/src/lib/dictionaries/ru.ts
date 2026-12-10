@@ -107,7 +107,7 @@ export const ru: Dictionary = {
     unavailable: "Карта сейчас недоступна.",
     noWebgl: "Карту в этом браузере нельзя показать: не работает WebGL. События всё равно есть в списке.",
     noWebglLink: "Перейти к ленте событий",
-    controls: { zoomIn: "Приблизить", zoomOut: "Отдалить", locate: "Показать моё местоположение", locateUnavailable: "Местоположение недоступно", standard: "Карта", satellite: "Спутник" },
+    controls: { zoomIn: "Приблизить", zoomOut: "Отдалить", locate: "Показать моё местоположение", locateUnavailable: "Местоположение недоступно", layers: "Слой карты", standard: "Карта", satellite: "Спутник", relief: "Рельеф" },
     consentTitle: "Загрузить карту",
     consentBody:
       "Карту предоставляет Mapbox. При загрузке ваш IP-адрес и данные об использовании передаются Mapbox в США. Выбор запоминается на этом устройстве.",

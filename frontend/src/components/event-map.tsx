@@ -11,13 +11,15 @@ import {
   type IControl,
   type LngLatLike,
 } from "mapbox-gl";
-import { CalendarDays, ChevronUp, Map as MapIcon, MapPin, Satellite, Search } from "lucide-react";
+import { CalendarDays, ChevronUp, MapPin, Search } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { ViewTransition, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ACTIVITY_COLOR, ACTIVITY_ICON } from "@/components/activity";
+import { MapLayerSwitch } from "@/components/map-layer-switch";
 import { defaultCover } from "@/lib/covers";
 import type { PointsPage } from "@/lib/events-api";
 import { formatShortDate, formatShortSpan, formatTime } from "@/lib/format";
@@ -60,33 +62,12 @@ export interface MapText {
   controls: MapControlsText;
 }
 
-/**
- * The layer button, above the zoom and location buttons: one press switches
- * between the map and the satellite picture. It shows and names the layer it
- * switches to.
- */
-class LayerControl implements IControl {
-  private box = document.createElement("div");
-  private button = document.createElement("button");
+/** A place among the map's own buttons for a React control (MapLayerSwitch), rendered into it through a portal. */
+class ControlSlot implements IControl {
+  readonly box = document.createElement("div");
 
-  constructor(
-    private text: MapControlsText,
-    private onSwitch: () => void,
-  ) {
-    this.box.className = "mapboxgl-ctrl mapboxgl-ctrl-group";
-    this.button.type = "button";
-    this.button.className = "map-layer-button";
-    this.button.addEventListener("click", () => this.onSwitch());
-    this.box.append(this.button);
-  }
-
-  show(layer: MapLayer) {
-    const next = layer === "satellite" ? this.text.standard : this.text.satellite;
-    const Icon = layer === "satellite" ? MapIcon : Satellite;
-    this.button.innerHTML = renderToStaticMarkup(<Icon size={16} strokeWidth={2} aria-hidden />);
-    this.button.title = next;
-    this.button.setAttribute("aria-label", next);
-    this.button.setAttribute("aria-pressed", String(layer === "satellite"));
+  constructor() {
+    this.box.className = "mapboxgl-ctrl";
   }
 
   onAdd() {
@@ -96,6 +77,50 @@ class LayerControl implements IControl {
   onRemove() {
     this.box.remove();
   }
+}
+
+const RELIEF_SOURCE = "relief-dem";
+const RELIEF_LAYER = "relief-shade";
+
+/**
+ * The relief layer: the hills shaded from Mapbox's elevation tiles, under the
+ * roads and names, so the outdoor map shows where it climbs.
+ */
+function showRelief(map: MapboxMap, on: boolean) {
+  if (!on) {
+    if (map.getLayer(RELIEF_LAYER)) {
+      map.removeLayer(RELIEF_LAYER);
+    }
+    return;
+  }
+  if (map.getLayer(RELIEF_LAYER)) {
+    return;
+  }
+  if (!map.getSource(RELIEF_SOURCE)) {
+    map.addSource(RELIEF_SOURCE, { type: "raster-dem", url: "mapbox://mapbox.mapbox-terrain-dem-v1", tileSize: 512, maxzoom: 14 });
+  }
+  const before = map.getLayer("road-minor") ? "road-minor" : map.getStyle()?.layers.find((each) => each.type === "symbol")?.id;
+  map.addLayer(
+    {
+      id: RELIEF_LAYER,
+      type: "hillshade",
+      source: RELIEF_SOURCE,
+      paint: {
+        "hillshade-exaggeration": 0.9,
+        "hillshade-shadow-color": "#2f3a2c",
+        "hillshade-highlight-color": "#ffffff",
+        "hillshade-accent-color": "#4a5a43",
+      },
+    },
+    before,
+  );
+}
+
+/** Kilometres between two points, flat-earth: plenty for ordering what one screen holds. */
+function kmBetween(a: [number, number], b: { longitude: number; latitude: number }): number {
+  const dLat = b.latitude - a[1];
+  const dLon = (b.longitude - a[0]) * Math.cos((a[1] * Math.PI) / 180);
+  return Math.hypot(dLat, dLon) * KM_PER_DEGREE;
 }
 
 type Point = PointsPage["items"][number];
@@ -280,8 +305,11 @@ export default function EventMap({
   // Kept while the map lives (it stays across the map and the events page), not stored.
   const [layer, setLayer] = useState<MapLayer>("standard");
   const layerRef = useRef(layer);
-  const layerControl = useRef<LayerControl | null>(null);
+  // The map's own corner the layer switch is rendered into; null until the map is there.
+  const [layerSlot, setLayerSlot] = useState<HTMLElement | null>(null);
   const appliedStyle = useRef<string | null>(null);
+  // The map's centre at its last rest: the mark in the middle shows it, and the list is ordered by the distance from it.
+  const [center, setCenter] = useState<[number, number]>(DEFAULT_VIEW.center);
 
   const hrefOf = (slug: string) => eventHref.replace("{slug}", encodeURIComponent(slug));
 
@@ -383,10 +411,10 @@ export default function EventMap({
       }),
       "bottom-right",
     );
-    const layers = new LayerControl(t.controls, () => setLayer((now) => (now === "satellite" ? "standard" : "satellite")));
-    layers.show(layerRef.current);
-    layerControl.current = layers;
-    map.addControl(layers, "bottom-right");
+    const slot = new ControlSlot();
+    map.addControl(slot, "bottom-right");
+    setLayerSlot(slot.box);
+    setCenter(view.current.center);
 
     const popup = new Popup({ offset: 20, maxWidth: "280px" });
     // The markers last loaded: a new layer is a new style, which starts without
@@ -394,6 +422,7 @@ export default function EventMap({
     let shown = toFeatures([]);
     async function decorate() {
       await addMarkerImages(map);
+      showRelief(map, layerRef.current === "relief");
       if (!map.getSource(SOURCE)) {
         addEventLayers(map, dark);
       }
@@ -446,6 +475,7 @@ export default function EventMap({
       const center = map.getCenter();
       view.current = { center: [center.lng, center.lat], zoom: map.getZoom() };
       saveMapView(view.current);
+      setCenter(view.current.center);
       setViewRadius(radiusOf(map));
       clearTimeout(timer);
       timer = setTimeout(load, DEBOUNCE_MS);
@@ -517,7 +547,7 @@ export default function EventMap({
       inFlight?.abort();
       reloadRef.current = null;
       mapRef.current = null;
-      layerControl.current = null;
+      setLayerSlot(null);
       map.remove();
     };
     // hrefOf and t are rebuilt every render from the props listed here.
@@ -527,12 +557,14 @@ export default function EventMap({
   // A new layer changes the style in place: the view and the markers stay.
   useEffect(() => {
     layerRef.current = layer;
-    layerControl.current?.show(layer);
     const map = mapRef.current;
     const style = styleOf(layer, dark);
     if (map && appliedStyle.current !== style) {
       appliedStyle.current = style;
       map.setStyle(style);
+    } else if (map?.isStyleLoaded()) {
+      // The map and the relief share their style: only the shading comes or goes.
+      showRelief(map, layer === "relief");
     }
   }, [layer, dark]);
 
@@ -598,9 +630,13 @@ export default function EventMap({
   const notice = status === "empty" ? t.emptyView : status === "truncated" ? t.tooMany : null;
   // Narrows what the visible rectangle already holds, as the visitor types; no request.
   const needle = query.trim().toLocaleLowerCase(locale);
-  const shown = needle
-    ? points.filter((point) => `${point.name} ${point.placeName}`.toLocaleLowerCase(locale).includes(needle))
-    : points;
+  // Nearest to the map's centre first (owner's call, 2026-12-10), each with its distance.
+  const shown = (
+    needle ? points.filter((point) => `${point.name} ${point.placeName}`.toLocaleLowerCase(locale).includes(needle)) : points
+  )
+    .map((point) => ({ point, km: kmBetween(center, point) }))
+    .sort((a, b) => a.km - b.km);
+  const distance = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const count = t.inView.replace("{count}", String(shown.length));
 
   return (
@@ -612,6 +648,14 @@ export default function EventMap({
         <div className="absolute inset-0">
           <div ref={container} className="h-full w-full" />
         </div>
+        {/* The map's centre, which the list is ordered from (owner's call, 2026-12-10); only where the list is. */}
+        {showList && !mapFailed && (
+          <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 z-1 -translate-x-1/2 -translate-y-1/2">
+            <span className="block h-7 w-7 rounded-full border-2 border-primary bg-primary/10 shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_1px_4px_rgb(0_0_0/0.25)]" />
+            <span className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary" />
+          </div>
+        )}
+        {layerSlot && createPortal(<MapLayerSwitch layer={layer} dark={dark} onChange={setLayer} t={t.controls} />, layerSlot)}
         {mapFailed && (
           <div role="status" className="absolute inset-0 flex items-center justify-center bg-muted p-6 text-center md:pl-[26rem]">
             <p className="max-w-sm text-sm text-muted-foreground">
@@ -671,7 +715,7 @@ export default function EventMap({
             className="px-3 pb-3"
           />
         <ul className={cn("flex flex-col gap-1 px-2 pb-2 transition-opacity duration-200", refreshing && "opacity-50")}>
-          {shown.map((point) => (
+          {shown.map(({ point, km }) => (
             <li key={point.slug}>
               <Link
                 href={hrefOf(point.slug)}
@@ -697,6 +741,9 @@ export default function EventMap({
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <MapPin className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{point.placeName}</span>
+                    <span className="ml-auto shrink-0 pl-2 tabular-nums">
+                      {distance.format(km < 10 ? Math.round(km * 10) / 10 : Math.round(km))} km
+                    </span>
                   </span>
                 </span>
               </Link>

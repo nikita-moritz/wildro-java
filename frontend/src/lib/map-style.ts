@@ -5,11 +5,20 @@ export const MAP_STYLE = {
   satellite: "mapbox://styles/mapbox/satellite-streets-v12",
 } as const;
 
-/** The event map's layers (owner's call, 2026-12-10): the map in the site's theme, or the satellite picture with roads and names. */
-export type MapLayer = "standard" | "satellite";
+/**
+ * The event map's layers (owner's call, 2026-12-10), in the order a click steps
+ * through them: the map in the site's theme, the satellite picture with roads
+ * and names, and the relief, the outdoor map with the hills shaded from
+ * Mapbox's elevation tiles (components/event-map.tsx, showRelief).
+ */
+export const MAP_LAYERS = ["standard", "satellite", "relief"] as const;
+export type MapLayer = (typeof MAP_LAYERS)[number];
 
 export function styleOf(layer: MapLayer, dark: boolean): string {
-  return layer === "satellite" ? MAP_STYLE.satellite : dark ? MAP_STYLE.dark : MAP_STYLE.light;
+  if (layer === "satellite") {
+    return MAP_STYLE.satellite;
+  }
+  return layer === "relief" || !dark ? MAP_STYLE.light : MAP_STYLE.dark;
 }
 
 export interface MapView {

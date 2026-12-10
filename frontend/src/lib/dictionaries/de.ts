@@ -107,7 +107,7 @@ export const de: Dictionary = {
     unavailable: "Die Karte ist gerade nicht verfügbar.",
     noWebgl: "Die Karte kann in diesem Browser nicht angezeigt werden, weil WebGL fehlt. Die Events findest du trotzdem in der Liste.",
     noWebglLink: "Zur Event-Liste",
-    controls: { zoomIn: "Vergrößern", zoomOut: "Verkleinern", locate: "Meinen Standort zeigen", locateUnavailable: "Standort nicht verfügbar", standard: "Karte", satellite: "Satellitenbild" },
+    controls: { zoomIn: "Vergrößern", zoomOut: "Verkleinern", locate: "Meinen Standort zeigen", locateUnavailable: "Standort nicht verfügbar", layers: "Kartenebene", standard: "Karte", satellite: "Satellit", relief: "Relief" },
     consentTitle: "Karte laden",
     consentBody:
       "Die Karte kommt von Mapbox. Wenn du sie lädst, werden deine IP-Adresse und Nutzungsdaten an Mapbox in den USA übertragen. Deine Wahl merken wir uns auf diesem Gerät.",
