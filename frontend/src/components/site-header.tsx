@@ -80,7 +80,21 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
   // The sections in the order the header shows them; going to one further left
   // brings the page in from the left, further right from the right (owner's call,
   // 2026-12-10). Between the map and the events list the list island grows instead.
-  const here = onHome ? 0 : onMap ? 1 : section === "events" ? 2 : section === "communities" ? 3 : onMyEvents ? 4 : -1;
+  // The account (with sign-in and moderation) is the last island on the right.
+  const accountActive = (section === "account" && !onMyEvents) || section === "sign-in" || section === "moderation";
+  const here = onHome
+    ? 0
+    : onMap
+      ? 1
+      : section === "events"
+        ? 2
+        : section === "communities"
+          ? 3
+          : onMyEvents
+            ? 4
+            : accountActive
+              ? 5
+              : -1;
   const slide = (to: number): string[] => {
     if ((here === 1 && to === 2) || (here === 2 && to === 1)) {
       return ["list-grow"];
@@ -106,10 +120,10 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
     { href: routes.myEvents(locale), label: t.nav.myEvents, icon: CalendarCheck, active: onMyEvents, personal: true, types: slide(4) },
   ];
 
-  const accountActive = (section === "account" && !onMyEvents) || section === "sign-in" || section === "moderation";
   const accountLink = (
     <Link
       href={routes.account(locale)}
+      transitionTypes={slide(5)}
       aria-label={t.nav.account}
       title={t.nav.account}
       aria-current={accountActive ? "page" : undefined}
@@ -225,6 +239,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
           ))}
           <Link
             href={routes.account(locale)}
+            transitionTypes={slide(5)}
             prefetch={false}
             onClick={close}
             aria-current={accountActive ? "page" : undefined}
