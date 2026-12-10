@@ -220,9 +220,25 @@
   animation: map-fade-in 0.3s ease both;
 }
 
+/*
+  The list island over the map, and the events panel: they rise in once the map
+  has faded in (owner's call, 2026-12-10), so the map comes first and the list after.
+*/
+@keyframes island-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@utility island-enter {
+  animation: island-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-up,
-  .map-fade-in {
+  .map-fade-in,
+  [class*="island-enter"] {
     animation: none;
   }
 }
@@ -344,6 +360,20 @@
 }
 
 /* From the screen's edge, whatever the width of the page's own column. */
+/* Into the map or the list: the old page leaves at once, the map fades in (the island follows, island-enter). */
+::view-transition-old(.map-reveal) {
+  animation: list-fade-out 180ms ease-out both;
+}
+
+::view-transition-new(.map-reveal) {
+  animation: list-fade-in 320ms ease-out both;
+}
+
+/* The header above every sliding or fading page. */
+::view-transition-group(site-header) {
+  z-index: 50;
+}
+
 @keyframes page-in-from-right {
   from {
     transform: translateX(100vw);

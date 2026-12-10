@@ -102,6 +102,10 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
     if (to === here) {
       return [];
     }
+    // Into the map or the list from anywhere else: the map fades in first, the list island after it.
+    if (to === 1 || to === 2) {
+      return ["map-reveal"];
+    }
     // Anywhere else (an event, the account) the home page is to the left of it and the rest to the right.
     return [to < here || (here === -1 && to === 0) ? "nav-from-left" : "nav-from-right"];
   };
@@ -156,7 +160,9 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
     // the islands are not the header's, a click there reaches the page below.
     // The bar itself is clear on every page, so what scrolls up passes under the
     // glass and shows through it (owner's call, 2026-11-23).
-    <header className="pointer-events-none sticky top-0 z-50 print:hidden">
+    // Its own layer in a page transition, kept on top (globals.css): the header never
+    // leaves the screen while the page under it changes (owner's call, 2026-12-10).
+    <header className="pointer-events-none sticky top-0 z-50 [view-transition-name:site-header] print:hidden">
       {/* The bar spans the window on every page (owner's call, 2026-11-23): logo and sections at the left edge, language, theme and account at the right. */}
       <div className="flex h-16 items-center justify-between gap-2 px-3">
         <div className={ISLAND}>

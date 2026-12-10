@@ -83,7 +83,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           */}
           <ViewTransition
             default="none"
-            update={{ "nav-from-left": "slide-from-left", "nav-from-right": "slide-from-right", default: "none" }}
+            update={{
+              "nav-from-left": "slide-from-left",
+              "nav-from-right": "slide-from-right",
+              "map-reveal": "map-reveal",
+              default: "none",
+            }}
           >
             {children}
           </ViewTransition>
