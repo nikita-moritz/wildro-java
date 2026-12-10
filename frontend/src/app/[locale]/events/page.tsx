@@ -94,7 +94,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
           scrollbar runs beside the events alone (owner's call, 2026-12-10).
           Tiles use the whole width (owner's call, 2026-11-03); the list keeps its column.
         */}
-        <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none md:island-enter md:fixed md:top-[4.5rem] md:bottom-14 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:mx-0 md:max-w-none md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-card md:pt-0 md:pb-3 md:shadow-xl md:transition-[left,right] md:duration-500 md:ease-[cubic-bezier(0.22,1,0.36,1)] md:tiles-chosen:left-3 md:tiles-chosen:right-3">
+        <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none md:fixed md:top-[4.5rem] md:bottom-14 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:mx-0 md:max-w-none md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-card md:pt-0 md:pb-3 md:shadow-xl md:transition-[left,right] md:duration-500 md:ease-[cubic-bezier(0.22,1,0.36,1)] md:tiles-chosen:left-3 md:tiles-chosen:right-3">
           {/* For search engines and screen readers only: the page shows the list straight away (owner's call, 2026-11-23). */}
           <h1 className="sr-only">{t.feed.title}</h1>
 

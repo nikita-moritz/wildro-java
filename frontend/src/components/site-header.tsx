@@ -102,10 +102,6 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
     if (to === here) {
       return [];
     }
-    // Into the map or the list from anywhere else: the map fades in first, the list island after it.
-    if (to === 1 || to === 2) {
-      return ["map-reveal"];
-    }
     // Anywhere else (an event, the account) the home page is to the left of it and the rest to the right.
     return [to < here || (here === -1 && to === 0) ? "nav-from-left" : "nav-from-right"];
   };

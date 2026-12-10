@@ -221,8 +221,8 @@
 }
 
 /*
-  The list island over the map, and the events panel: they rise in once the map
-  has faded in (owner's call, 2026-12-10), so the map comes first and the list after.
+  The list island over the map rises in once the map has faded in (owner's
+  call, 2026-12-10), so the map comes first and the list after.
 */
 @keyframes island-in {
   from {
@@ -388,15 +388,6 @@
     opacity: 0.6;
     translate: 100vw 0;
   }
-}
-
-/* Into the map or the list: the old page leaves at once, the map fades in (the island follows, island-enter). */
-::view-transition-old(.map-reveal) {
-  animation: list-fade-out 180ms ease-out both;
-}
-
-::view-transition-new(.map-reveal) {
-  animation: list-fade-in 320ms ease-out both;
 }
 
 /* The header above every sliding or fading page. */
