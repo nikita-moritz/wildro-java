@@ -531,7 +531,7 @@ export default function EventMap({
       <section
         aria-label={t.listLabel}
         className={cn(
-          "island-enter z-10 flex flex-col overflow-hidden border-t bg-card",
+          "z-10 flex flex-col overflow-hidden border-t bg-card",
           listOpen ? "max-h-[55%]" : "max-h-14",
           "md:absolute md:top-[4.5rem] md:bottom-14 md:left-3 md:max-h-none md:w-96 md:rounded-2xl md:border md:bg-card/95 md:shadow-xl md:backdrop-blur",
         )}
