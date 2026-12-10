@@ -101,6 +101,8 @@ export interface Dictionary {
     apply: string;
     reset: string;
     close: string;
+    /** The map's quick chips (owner's call, 2026-12-10). {count}: types chosen in the full panel. */
+    quick: { someTypes: string; today: string; week: string; month: string; ownRange: string };
   };
   map: {
     title: string;

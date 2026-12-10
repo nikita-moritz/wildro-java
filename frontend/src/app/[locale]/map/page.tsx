@@ -84,6 +84,15 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
                 />
               }
               t={{
+                quick: {
+                  type: t.filters.activity,
+                  date: t.filters.dates,
+                  nearMe: t.filters.nearMe,
+                  locating: t.filters.locating,
+                  locationDenied: t.filters.locationDenied,
+                  activityLabels: t.activity,
+                  ...t.filters.quick,
+                },
                 emptyView: t.map.emptyView,
                 tooMany: t.map.tooMany(MAX_POINTS),
                 openEvent: t.map.openEvent,

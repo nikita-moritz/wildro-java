@@ -16,6 +16,7 @@ import { formatShortDate, formatShortSpan, formatTime } from "@/lib/format";
 import { MAP_STYLE } from "@/lib/map-style";
 import { webglSupported } from "@/lib/webgl";
 import type { Locale } from "@/lib/locales";
+import { MapQuickFilters, type QuickFilterText } from "@/components/map-quick-filters";
 import { PriceBadge } from "@/components/price-badge";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
@@ -32,6 +33,7 @@ import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
  * a Map object, so nothing here creates one more often than it has to.
  */
 export interface MapText {
+  quick: QuickFilterText;
   emptyView: string;
   tooMany: string;
   openEvent: string;
@@ -422,6 +424,19 @@ export default function EventMap({
     }
   }, [hovered]);
 
+  /** Near me: the map shows the circle of that radius around the visitor, and so its events. */
+  function showAround(lat: number, lon: number, radiusKm: number) {
+    const dLat = radiusKm / 111.32;
+    const dLon = radiusKm / (111.32 * Math.cos((lat * Math.PI) / 180));
+    mapRef.current?.fitBounds(
+      [
+        [lon - dLon, lat - dLat],
+        [lon + dLon, lat + dLat],
+      ],
+      { padding: 24, duration: 800 },
+    );
+  }
+
   const notice = status === "empty" ? t.emptyView : status === "truncated" ? t.tooMany : null;
   // Narrows what the visible rectangle already holds, as the visitor types; no request.
   const needle = query.trim().toLocaleLowerCase(locale);
@@ -486,6 +501,7 @@ export default function EventMap({
             </label>
             {filters}
           </div>
+          <MapQuickFilters filterQuery={filterQuery} onNear={showAround} t={t.quick} />
         <ul className={cn("flex flex-col gap-1 px-2 pb-2 transition-opacity duration-200", refreshing && "opacity-50")}>
           {shown.map((point) => (
             <li key={point.slug}>
