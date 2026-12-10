@@ -11,7 +11,7 @@ import {
   type IControl,
   type LngLatLike,
 } from "mapbox-gl";
-import { CalendarDays, ChevronUp, MapPin, Search } from "lucide-react";
+import { ChevronUp, Clock, MapPin, Search } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { ViewTransition, useEffect, useRef, useState } from "react";
@@ -23,7 +23,8 @@ import { ActivityMarker, CLUSTER_COLOR, MARKER_SIZE, MapCentreMark } from "@/com
 import { MapLayerSwitch } from "@/components/map-layer-switch";
 import { defaultCover } from "@/lib/covers";
 import type { PointsPage } from "@/lib/events-api";
-import { formatShortDate, formatShortSpan, formatTime } from "@/lib/format";
+import { DateLeaf } from "@/components/date-leaf";
+import { formatShortDate, formatTime, formatTimeSpan } from "@/lib/format";
 import type { MapControlsText } from "@/lib/dictionaries/types";
 import { DEFAULT_VIEW, readMapView, saveMapView, styleOf, type MapLayer, type MapView } from "@/lib/map-style";
 import { webglSupported } from "@/lib/webgl";
@@ -61,6 +62,8 @@ export interface MapText {
   noWebgl: string;
   noWebglLink: string;
   controls: MapControlsText;
+  /** Joins a start and an end time: "11:00 bis 15:30". */
+  until: string;
 }
 
 /** A place among the map's own buttons for a React control (MapLayerSwitch), rendered into it through a portal. */
@@ -714,8 +717,8 @@ export default function EventMap({
                 onBlur={() => setHovered(null)}
                 className="flex gap-4 rounded-xl p-3 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
               >
-                <Thumbnail point={point} />
-                <span className="flex min-w-0 flex-col justify-center gap-1">
+                <Thumbnail point={point} locale={locale} />
+                <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
                   <span className="flex items-center gap-2">
                     <span className="text-xs font-medium" style={{ color: ACTIVITY_COLOR[point.activityType] }}>
                       {t.activityLabels[point.activityType]}
@@ -724,8 +727,8 @@ export default function EventMap({
                   </span>
                   <span className="line-clamp-2 text-sm leading-snug font-semibold">{point.name}</span>
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <CalendarDays className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">{formatShortSpan(point.startsAt, point.endsAt, locale)}</span>
+                    <Clock className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{formatTimeSpan(point.startsAt, point.endsAt, locale, t.until)}</span>
                   </span>
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <MapPin className="h-3.5 w-3.5 shrink-0" />
@@ -752,31 +755,34 @@ export default function EventMap({
 
 /**
  * The event's own cover, else its activity's stand-in, else a tile in the
- * activity's colour. Small and lazy: the list can hold hundreds of rows.
+ * activity's colour, with the start day laid on it as a calendar leaf. Small
+ * and lazy: the list can hold hundreds of rows.
  */
-function Thumbnail({ point }: { point: Point }) {
+function Thumbnail({ point, locale }: { point: Point; locale: Locale }) {
   const standIn = defaultCover(point.activityType);
   const src = point.coverImageUrl ?? standIn?.small;
-  if (!src) {
-    const Icon = ACTIVITY_ICON[point.activityType];
-    return (
-      <span
-        className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl text-white"
-        style={{ backgroundColor: ACTIVITY_COLOR[point.activityType] }}
-      >
-        <Icon className="h-7 w-7" />
-      </span>
-    );
-  }
+  const Icon = ACTIVITY_ICON[point.activityType];
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt=""
-      title={point.coverImageUrl ? (point.coverCredit ?? undefined) : undefined}
-      loading="lazy"
-      className="h-20 w-20 shrink-0 rounded-xl bg-muted object-cover"
-    />
+    <span className="relative h-24 w-24 shrink-0">
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt=""
+          title={point.coverImageUrl ? (point.coverCredit ?? undefined) : undefined}
+          loading="lazy"
+          className="h-full w-full rounded-xl bg-muted object-cover"
+        />
+      ) : (
+        <span
+          className="flex h-full w-full items-end justify-end rounded-xl p-2 text-white"
+          style={{ backgroundColor: ACTIVITY_COLOR[point.activityType] }}
+        >
+          <Icon className="h-6 w-6" />
+        </span>
+      )}
+      <DateLeaf iso={point.startsAt} locale={locale} className="absolute top-1.5 left-1.5" />
+    </span>
   );
 }
 

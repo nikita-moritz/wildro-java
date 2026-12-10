@@ -48,6 +48,36 @@ export function formatShortDate(iso: string, locale: Locale): string {
   }).format(new Date(iso));
 }
 
+/**
+ * The date as a calendar leaf shows it: "Mi", "9", "Dez". The locale's own
+ * abbreviations, without the full stop German and Russian put after them.
+ */
+export function dateLeaf(iso: string, locale: Locale): { weekday: string; day: string; month: string } {
+  const parts = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    timeZone: TIME_ZONE,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) => (parts.find((p) => p.type === type)?.value ?? "").replace(/\.$/, "");
+  return { weekday: part("weekday"), day: part("day"), month: part("month") };
+}
+
+/**
+ * "11:00", "11:00 bis 15:30" on one day, or the dates as well when it spans
+ * days: the time line under a calendar leaf, which already shows the start day.
+ */
+export function formatTimeSpan(startsAt: string, endsAt: string | null, locale: Locale, until: string): string {
+  const start = formatTime(startsAt, locale);
+  if (!endsAt) {
+    return start;
+  }
+  if (sameDay(startsAt, endsAt)) {
+    return `${start} ${until} ${formatTime(endsAt, locale)}`;
+  }
+  return `${start} ${until} ${formatShortDate(endsAt, locale)}, ${formatTime(endsAt, locale)}`;
+}
+
 /** "Sa., 28. Nov.", for a line in a group's digest: the weekday matters, the year does not. */
 export function formatWeekdayDate(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], {

@@ -67,6 +67,7 @@ async function SharedMap({ locale }: { locale: Locale }) {
         noWebgl: t.map.noWebgl,
         noWebglLink: t.map.noWebglLink,
         controls: t.map.controls,
+        until: t.event.until,
       }}
     />
   );
