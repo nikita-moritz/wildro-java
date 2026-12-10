@@ -374,6 +374,55 @@
   }
 }
 
+/*
+  List to tiles and back (lib/feed-view.ts): the panel unfolds from its centre,
+  its picture clipped to the growing round box, while each card in sight flies
+  to its new place and changes shape on the way.
+*/
+/* Solid while the faces change over, so the map never shows through mid-way. */
+::view-transition-group(feed-panel) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  border-radius: 1rem;
+  background-color: var(--card);
+}
+
+::view-transition-old(feed-panel),
+::view-transition-new(feed-panel) {
+  height: 100%;
+  object-fit: none;
+  object-position: top center;
+}
+
+/* The old face goes quickly, the new one follows, so the two never blur into each other. */
+::view-transition-old(feed-panel),
+::view-transition-old(.feed-card) {
+  animation: list-fade-out 0.2s ease-out both;
+}
+
+::view-transition-new(feed-panel),
+::view-transition-new(.feed-card) {
+  animation: list-fade-in 0.35s ease-out 0.12s both;
+}
+
+::view-transition-group(.feed-card) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background-color: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* Not scaled: each face keeps its own size, clipped to the box as it reshapes, so no text swells. */
+::view-transition-old(.feed-card),
+::view-transition-new(.feed-card) {
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+}
+
 /* The header above every sliding or fading page. */
 ::view-transition-group(site-header) {
   z-index: 50;

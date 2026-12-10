@@ -3,7 +3,7 @@
 import { LayoutGrid, List, type LucideIcon } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
-import { getFeedView, setFeedView, subscribeFeedView, type FeedView } from "@/lib/feed-view";
+import { getFeedView, subscribeFeedView, switchFeedView, type FeedView } from "@/lib/feed-view";
 import { cn } from "@/lib/utils";
 
 export interface FeedViewText {
@@ -69,7 +69,7 @@ function Choice({
       aria-pressed={view === value}
       aria-label={label}
       title={label}
-      onClick={() => setFeedView(value)}
+      onClick={() => switchFeedView(value)}
       className={cn(
         "flex h-9 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
         className,
