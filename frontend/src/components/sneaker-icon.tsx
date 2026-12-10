@@ -1,29 +1,18 @@
-import { forwardRef } from "react";
-import type { LucideIcon, LucideProps } from "lucide-react";
+import { createLucideIcon } from "lucide-react";
+
+/** How the shoe leans into the stride; the two lines behind it stay level. */
+const LEAN = "translate(1.2 0) rotate(-22 12 12) scale(.92) translate(1 1.5)";
 
 /**
- * A running shoe seen from the side, filled, for the trail run (owner's call,
- * 2026-12-10: "like Strava"; Lucide's SportShoe read as nothing on a marker).
- * The shape is Phosphor's "sneaker" (fill weight), MIT licence,
- * https://github.com/phosphor-icons/core. Takes Lucide's props so it sits in
- * ACTIVITY_ICON beside the others; being filled, it ignores the stroke width.
+ * A running shoe in mid-stride for the trail run (owner's call, 2026-12-10:
+ * in the spirit of a sports app's run icon, but our own). Drawn here in
+ * Lucide's grid and line, so it takes the same stroke and colour as the other
+ * activity icons: the shoe with its sole and two laces, tilted forward, and
+ * two speed lines behind the heel.
  */
-export const SneakerIcon = forwardRef<SVGSVGElement, LucideProps>(function SneakerIcon(
-  { size = 24, color = "currentColor", strokeWidth: _strokeWidth, absoluteStrokeWidth: _absolute, className, ...rest },
-  ref,
-) {
-  return (
-    <svg
-      ref={ref}
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 256 256"
-      fill={color}
-      className={className}
-      {...rest}
-    >
-      <path d="M228.65,129.11l-28.06-9.35a4,4,0,0,0-2.63,0l-43.23,15.72A8.14,8.14,0,0,1,152,136a8,8,0,0,1-7.71-5.88,8.17,8.17,0,0,1,5.22-9.73L168,113.67a2.54,2.54,0,0,0-.06-4.8,23.93,23.93,0,0,1-8.8-5.25,4,4,0,0,0-4.17-.91l-24.22,8.8a8,8,0,0,1-10.44-5.39,8.17,8.17,0,0,1,5.22-9.73L146,88.93a4,4,0,0,0,2.31-5.34l-3.06-7.16a4,4,0,0,0-5.05-2.19l-25.5,9.27a8,8,0,0,1-10.44-5.39,8.17,8.17,0,0,1,5.22-9.73l24-8.73a4,4,0,0,0,2.31-5.33L130.39,41.6s0-.07,0-.1A16,16,0,0,0,110.25,33L34.53,60.49A16.05,16.05,0,0,0,24,75.53V192a16,16,0,0,0,16,16H240a16,16,0,0,0,16-16V167.06A40,40,0,0,0,228.65,129.11ZM240,192H40V176H240Z" />
-    </svg>
-  );
-}) as LucideIcon;
+export const SneakerIcon = createLucideIcon("sneaker", [
+  ["path", { d: "M4 7.5V17h15a2.5 2.5 0 0 0 2.5-2.5c0-1.6-1-2.6-2.7-3L12.5 9.5 10.2 5.6 7.4 7.4Z", transform: LEAN, key: "shoe" }],
+  ["path", { d: "M4 14h17.4", transform: LEAN, key: "sole" }],
+  ["path", { d: "M11.2 8.2l-1.6 2.3M13.9 9.9l-1.6 2.3", transform: LEAN, key: "laces" }],
+  ["path", { d: "M1.5 15.5h3M2.5 19h3", key: "speed" }],
+]);
