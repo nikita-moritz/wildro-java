@@ -1,7 +1,8 @@
-import { Calendar, Footprints, MapPin, Mountain, Navigation } from "lucide-react";
+import { Clock, Footprints, MapPin, Mountain, Navigation } from "lucide-react";
 import Link from "next/link";
 
 import { ACTIVITY_ICON, DIFFICULTY_STYLE } from "@/components/activity";
+import { DateLeaf } from "@/components/date-leaf";
 import { Highlighted } from "@/components/highlighted";
 import { LogoMark } from "@/components/logo-mark";
 import { PriceBadge } from "@/components/price-badge";
@@ -10,7 +11,7 @@ import { TestBadge } from "@/components/test-badge";
 import { defaultCover } from "@/lib/covers";
 import type { Dictionary } from "@/lib/dictionaries";
 import type { EventCard } from "@/lib/events-api";
-import { formatNumber, formatShortSpan } from "@/lib/format";
+import { formatNumber, formatTimeSpan } from "@/lib/format";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,8 @@ export interface EventCardText {
   /** The "Test" badge and what it means. */
   testBadge: string;
   testHint: string;
+  /** Joins a start and an end time: "11:00 bis 15:30". */
+  until: string;
 }
 
 export function eventCardText(t: Dictionary): EventCardText {
@@ -51,6 +54,7 @@ export function eventCardText(t: Dictionary): EventCardText {
     sourceBadge: t.event.sourceBadge,
     testBadge: t.testEntry.badge,
     testHint: t.testEntry.event,
+    until: t.event.until,
   };
 }
 
@@ -90,7 +94,7 @@ export function EventListItem({
       className="fade-up group relative flex overflow-hidden rounded-xl border bg-card tiles:flex-col transition-all hover:border-primary/30 hover:bg-muted/30 focus-within:ring-2 focus-within:ring-ring/50"
       style={{ animationDelay: `${Math.min(index * 40, 300)}ms` }}
     >
-      <Cover event={event} text={text} />
+      <Cover event={event} locale={locale} text={text} />
 
       <div className="flex min-w-0 flex-1 flex-col p-3.5 sm:p-4 tiles:p-3.5">
         <h3 className="mb-2.5 text-sm leading-snug font-semibold tiles:line-clamp-2">
@@ -120,8 +124,8 @@ export function EventListItem({
         </div>
 
         <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2 tiles:grid-cols-1">
-          {/* The same line as the rows beside the map: weekday, date and time, in Berlin time. */}
-          <Fact icon={Calendar}>{formatShortSpan(event.startsAt, event.endsAt, locale)}</Fact>
+          {/* The day is on the picture's calendar leaf; this line keeps the time, as beside the map. */}
+          <Fact icon={Clock}>{formatTimeSpan(event.startsAt, event.endsAt, locale, text.until)}</Fact>
           {/* Two lines, then an ellipsis: a meeting point with its street is often longer than half a row. */}
           <Fact icon={MapPin} lines={2} title={event.placeName}>
             <Highlighted text={event.placeName} words={words} />
@@ -152,7 +156,7 @@ export function EventListItem({
  * rows further down load as they come near. Without a photo of its own an event shows its activity's stand-in, marked as
  * such, as on the event page.
  */
-function Cover({ event, text }: { event: EventCard; text: EventCardText }) {
+function Cover({ event, locale, text }: { event: EventCard; locale: Locale; text: EventCardText }) {
   const standIn = event.coverImageUrl ? null : defaultCover(event.activityType);
   const image = "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105";
 
@@ -191,6 +195,7 @@ function Cover({ event, text }: { event: EventCard; text: EventCardText }) {
       ) : (
         <LogoMark className="absolute -right-2 -bottom-4 h-24 w-24 bg-primary/15 tiles:h-32 tiles:w-32" />
       )}
+      <DateLeaf iso={event.startsAt} locale={locale} className="absolute top-1.5 left-1.5 tiles:top-2.5 tiles:left-2.5" />
     </div>
   );
 }
@@ -208,7 +213,7 @@ function Fact({
   title,
   className,
 }: {
-  icon: typeof Calendar;
+  icon: typeof Clock;
   children: React.ReactNode;
   wide?: boolean;
   lines?: 1 | 2;

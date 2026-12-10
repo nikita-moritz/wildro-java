@@ -39,7 +39,7 @@ export function formatDay(iso: string, locale: Locale): string {
   }).format(new Date(iso));
 }
 
-/** "3 Oct", for the date chip on a card. */
+/** "3 Oct", for the map's popup and the end of a span over several days. */
 export function formatShortDate(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     timeZone: TIME_ZONE,
@@ -96,26 +96,6 @@ export function formatMediumDate(iso: string, locale: Locale): string {
     month: "short",
     year: "numeric",
   }).format(new Date(iso));
-}
-
-/**
- * "Sa., 10. Okt. · 11:00" for a one-day outing, "Do., 29. Okt. - So., 1. Nov."
- * for one over several days, for the rows beside the map. The range is left to
- * the locale's own formatRange, which knows where each language drops the
- * repeated month.
- */
-export function formatShortSpan(startsAt: string, endsAt: string | null, locale: Locale): string {
-  const format = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-    timeZone: TIME_ZONE,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-  if (endsAt && !sameDay(startsAt, endsAt)) {
-    // formatRange joins with an en dash, which the house style does not use anywhere.
-    return format.formatRange(new Date(startsAt), new Date(endsAt)).replace(/\s*[\u2013\u2014]\s*/g, " - ");
-  }
-  return `${format.format(new Date(startsAt))} · ${formatTime(startsAt, locale)}`;
 }
 
 /** Whether two instants fall on the same calendar day in the product's zone. */

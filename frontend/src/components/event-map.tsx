@@ -623,12 +623,12 @@ export default function EventMap({
   const notice = status === "empty" ? t.emptyView : status === "truncated" ? t.tooMany : null;
   // Narrows what the visible rectangle already holds, as the visitor types; no request.
   const needle = query.trim().toLocaleLowerCase(locale);
-  // Nearest to the map's centre first (owner's call, 2026-12-10), each with its distance.
+  // Soonest first, always (owner's call, 2026-12-10), each with its distance from the map's centre.
   const shown = (
     needle ? points.filter((point) => `${point.name} ${point.placeName}`.toLocaleLowerCase(locale).includes(needle)) : points
   )
-    .map((point) => ({ point, km: kmBetween(center, point) }))
-    .sort((a, b) => a.km - b.km);
+    .toSorted(bySoonest)
+    .map((point) => ({ point, km: kmBetween(center, point) }));
   const distance = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const count = t.inView.replace("{count}", String(shown.length));
 

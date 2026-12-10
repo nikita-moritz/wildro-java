@@ -1,14 +1,15 @@
-import { MapPin, Navigation, TrendingUp } from "lucide-react";
+import { Clock, MapPin, Navigation, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
 import { ACTIVITY_ICON, DIFFICULTY_STYLE } from "@/components/activity";
 import { CoverThumb } from "@/components/cover-thumb";
+import { DateLeaf } from "@/components/date-leaf";
 import { LogoMark } from "@/components/logo-mark";
 import { TestBadge } from "@/components/test-badge";
 import type { Dictionary } from "@/lib/dictionaries";
 import type { EventCard } from "@/lib/events-api";
 import { defaultCover } from "@/lib/covers";
-import { formatNumber, formatShortDate, formatTime } from "@/lib/format";
+import { formatNumber, formatTimeSpan } from "@/lib/format";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 
@@ -51,9 +52,7 @@ export function EventTeaser({ event, locale, t }: { event: EventCard; locale: Lo
         ) : (
           <LogoMark className="absolute -right-2 -bottom-4 h-32 w-32 bg-primary/15" />
         )}
-        <span className="absolute top-3 left-3 rounded-lg bg-background/90 px-2.5 py-1 text-xs font-semibold backdrop-blur">
-          {formatShortDate(event.startsAt, locale)} · {formatTime(event.startsAt, locale)}
-        </span>
+        <DateLeaf iso={event.startsAt} locale={locale} className="absolute top-3 left-3" />
         {event.difficulty && (
           <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-lg bg-background/90 px-2.5 py-1 text-xs font-medium backdrop-blur">
             <span className={`h-2 w-2 rounded-full ${DIFFICULTY_STYLE[event.difficulty].dot}`} />
@@ -68,6 +67,10 @@ export function EventTeaser({ event, locale, t }: { event: EventCard; locale: Lo
           {event.name}
         </h3>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5 shrink-0" />
+            {formatTimeSpan(event.startsAt, event.endsAt, locale, t.event.until)}
+          </span>
           <span className="flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 shrink-0" />
             {event.placeName}
