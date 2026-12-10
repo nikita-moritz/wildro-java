@@ -20,6 +20,13 @@ import { cn } from "@/lib/utils";
 export const FLOATING_LEGAL_ISLAND =
   "legal-island fixed bottom-3 left-3 z-30 hidden gap-1 lg:flex lg:flex-col 2xl:flex-row";
 
+/**
+ * Under a list island over the map, the same width as it: the map's own list
+ * and the events panel, which sit where the map's list does.
+ */
+export const PANEL_LEGAL_ISLAND =
+  "legal-island fixed bottom-3 left-3 z-30 hidden gap-1 md:grid md:w-96 md:grid-cols-3";
+
 export function LegalIsland({
   locale,
   t,

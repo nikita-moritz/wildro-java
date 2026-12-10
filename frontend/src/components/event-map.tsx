@@ -13,7 +13,7 @@ import { ACTIVITY_COLOR, ACTIVITY_ICON } from "@/components/activity";
 import { defaultCover } from "@/lib/covers";
 import type { PointsPage } from "@/lib/events-api";
 import { formatShortDate, formatShortSpan, formatTime } from "@/lib/format";
-import { MAP_STYLE } from "@/lib/map-style";
+import { DEFAULT_VIEW, MAP_STYLE, saveMapView } from "@/lib/map-style";
 import { webglSupported } from "@/lib/webgl";
 import type { Locale } from "@/lib/locales";
 import { QuickFilters, type QuickFilterText } from "@/components/quick-filters";
@@ -54,7 +54,6 @@ type Point = PointsPage["items"][number];
 type Status = "loading" | "ready" | "empty" | "truncated" | "error";
 
 /** The Aachen region, where the first sources are, as the working version starts. */
-const DEFAULT_VIEW = { center: [6.4, 50.55] as [number, number], zoom: 8.5 };
 
 /** What the list asks for when there is no map to say what is in view: about one screen around the default view. */
 const FALLBACK_BOUNDS = { south: 49.8, west: 5.2, north: 51.3, east: 7.6 };
@@ -351,6 +350,7 @@ export default function EventMap({
     function schedule() {
       const center = map.getCenter();
       view.current = { center: [center.lng, center.lat], zoom: map.getZoom() };
+      saveMapView(view.current);
       setViewRadius(radiusOf(map));
       clearTimeout(timer);
       timer = setTimeout(load, DEBOUNCE_MS);

@@ -10,7 +10,8 @@ import { FeedPageLink } from "@/components/feed-pagination";
 import { FeedViewToggle } from "@/components/feed-view-toggle";
 import { FiltersPanel } from "@/components/filters-panel";
 import { FeedQuickFilters } from "@/components/feed-quick-filters";
-import { FLOATING_LEGAL_ISLAND, LegalIsland } from "@/components/legal-island";
+import { LegalIsland, PANEL_LEGAL_ISLAND } from "@/components/legal-island";
+import { MapBackdrop } from "@/components/map-backdrop";
 import { SearchBox } from "@/components/search-box";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/dictionaries";
@@ -20,6 +21,7 @@ import { parseFeedPage } from "@/lib/feed-page";
 import { activeFilterCount, filtersText, quickFilterText } from "@/lib/filters-text";
 import { searchWords } from "@/lib/highlight";
 import { LIST_TRANSITION } from "@/lib/list-transition";
+import { mapboxToken } from "@/lib/env";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
@@ -70,13 +72,24 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
   }
   const t = getDictionary(locale);
   const filterQuery = filterToParams(filter);
+  const token = mapboxToken();
 
   return (
     <>
-      <main className="relative flex-1">
-        {/* Tiles use the whole width of the screen (owner's call, 2026-11-03); the list keeps its column. */}
+      <main className="relative isolate flex-1">
+        {/*
+          From md up the list is a panel over the map, the map showing round its
+          edges (owner's call, 2026-12-10), placed like the map's own list island:
+          it scrolls inside, under the header, above the legal island.
+        */}
+        {token && <MapBackdrop accessToken={token} />}
         {/* What the map's list island grows into (lib/list-transition.ts). */}
         <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
+        <div
+          data-feed-scroller
+          className="md:fixed md:inset-x-3 md:top-[4.5rem] md:bottom-14 md:z-10 md:overflow-y-auto md:rounded-2xl md:border md:bg-card md:shadow-xl"
+        >
+        {/* Tiles use the whole width of the panel (owner's call, 2026-11-03); the list keeps its column. */}
         <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none">
           {/* For search engines and screen readers only: the page shows the list straight away (owner's call, 2026-11-23). */}
           <h1 className="sr-only">{t.feed.title}</h1>
@@ -88,7 +101,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             between the islands; they fade out at its lower edge (after:). Owner's
             call, 2026-11-03: with see-through gaps the search box got lost in them.
           */}
-          <div className="sticky top-16 z-40 -mx-4 flex flex-wrap items-center gap-2 bg-background px-4 py-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-16 before:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-background after:to-transparent">
+          <div className="sticky top-16 z-40 -mx-4 flex flex-wrap items-center gap-2 bg-background px-4 py-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-16 before:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-background after:to-transparent md:top-0 md:bg-card md:before:hidden md:after:from-card">
             {/* Over the full-width tiles the box keeps a readable width; view and filters go to the right edge. */}
             <div className="min-w-0 flex-1 tiles-chosen:max-w-2xl">
               <SearchBox
@@ -130,7 +143,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             imprint floats as on the map (§ 5 DDG). Before the list in the markup, so the Tab
             key reaches it: after it, a growing list would keep it out of reach.
           */}
-          <LegalIsland locale={locale} t={t} className={FLOATING_LEGAL_ISLAND} />
+          <LegalIsland locale={locale} t={t} className={PANEL_LEGAL_ISLAND} />
 
           {page > 1 && (
             <FeedPageLink href={routes.feed(locale, page - 1, filterQuery)} rel="prev" className="self-start">
@@ -155,6 +168,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
               t={{ next: t.feed.next, loading: t.feed.loading, loadFailed: t.feed.loadFailed, retry: t.feed.retry }}
             />
           )}
+        </div>
         </div>
         </ViewTransition>
       </main>
