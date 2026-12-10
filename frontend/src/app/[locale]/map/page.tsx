@@ -111,7 +111,7 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
       <LegalIsland
         locale={locale}
         t={t}
-        className="z-20 shrink-0 border-t bg-card px-5 py-2 md:legal-island md:absolute md:gap-1 md:bottom-3 md:left-3 md:w-96"
+        className="z-20 shrink-0 border-t bg-card px-5 py-2 md:legal-island md:absolute md:grid md:grid-cols-3 md:gap-1 md:bottom-3 md:left-3 md:w-96"
       />
     </main>
   );
