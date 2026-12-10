@@ -253,3 +253,64 @@
   mask: url("/logo.svg") center / contain no-repeat;
   -webkit-mask: url("/logo.svg") center / contain no-repeat;
 }
+
+/*
+  From the map to the events list (owner's call, 2026-12-10): the map's list
+  island grows into the list (lib/list-transition.ts) as a card over the map,
+  which stays behind it, then the list page settles in on top. Only this pair
+  carries a view transition, so these root rules touch no other navigation.
+  The pictures inside are not stretched: the card grows, its content stays put.
+*/
+::view-transition-group(.list-grow) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  border-radius: 1rem;
+  background-color: var(--card);
+  box-shadow: 0 20px 50px oklch(0 0 0 / 0.18);
+}
+
+::view-transition-old(.list-grow),
+::view-transition-new(.list-grow) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top center;
+}
+
+/* The island's own content leaves at once; the list arrives as the card nears its size. */
+::view-transition-old(.list-grow) {
+  animation: list-fade-out 140ms ease-out both;
+}
+
+::view-transition-new(.list-grow) {
+  animation: list-fade-in 260ms ease-out 200ms both;
+}
+
+@keyframes list-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes list-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: list-fade-in 220ms ease-out 420ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

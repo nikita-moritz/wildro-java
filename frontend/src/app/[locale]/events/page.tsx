@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 
 import { eventCardText } from "@/components/event-list-item";
 import { FeedList } from "@/components/feed-list";
@@ -18,6 +19,7 @@ import { filterToParams, isEmptyFilter, parseFilter } from "@/lib/feed-filter";
 import { parseFeedPage } from "@/lib/feed-page";
 import { activeFilterCount, filtersText, quickFilterText } from "@/lib/filters-text";
 import { searchWords } from "@/lib/highlight";
+import { LIST_TRANSITION } from "@/lib/list-transition";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
@@ -73,6 +75,8 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
     <>
       <main className="relative flex-1">
         {/* Tiles use the whole width of the screen (owner's call, 2026-11-03); the list keeps its column. */}
+        {/* What the map's list island grows into (lib/list-transition.ts). */}
+        <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
         <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none">
           {/* For search engines and screen readers only: the page shows the list straight away (owner's call, 2026-11-23). */}
           <h1 className="sr-only">{t.feed.title}</h1>
@@ -152,6 +156,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             />
           )}
         </div>
+        </ViewTransition>
       </main>
     </>
   );

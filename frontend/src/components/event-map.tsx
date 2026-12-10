@@ -6,7 +6,7 @@ import { Map as MapboxMap, NavigationControl, Popup, type GeoJSONSource, type Ln
 import { CalendarDays, ChevronUp, MapPin, Search } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { ViewTransition, useEffect, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ACTIVITY_COLOR, ACTIVITY_ICON } from "@/components/activity";
@@ -18,6 +18,7 @@ import { webglSupported } from "@/lib/webgl";
 import type { Locale } from "@/lib/locales";
 import { QuickFilters, type QuickFilterText } from "@/components/quick-filters";
 import { PriceBadge } from "@/components/price-badge";
+import { LIST_TRANSITION } from "@/lib/list-transition";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
 
@@ -516,6 +517,8 @@ export default function EventMap({
         )}
       </div>
 
+      {/* Going to the events list, this island grows into it over the map (globals.css, list-grow). */}
+      <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
       <section
         aria-label={t.listLabel}
         className={cn(
@@ -595,6 +598,7 @@ export default function EventMap({
         </ul>
         </div>
       </section>
+      </ViewTransition>
     </div>
   );
 }
