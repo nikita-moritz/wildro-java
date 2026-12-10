@@ -8,7 +8,7 @@ import { FeedList } from "@/components/feed-list";
 import { FeedPageLink } from "@/components/feed-pagination";
 import { FeedViewToggle } from "@/components/feed-view-toggle";
 import { FiltersPanel } from "@/components/filters-panel";
-import { MarginLegalIsland } from "@/components/legal-island";
+import { FLOATING_LEGAL_ISLAND, LegalIsland } from "@/components/legal-island";
 import { SearchBox } from "@/components/search-box";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/dictionaries";
@@ -118,13 +118,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             imprint floats as on the map (§ 5 DDG). Before the list in the markup, so the Tab
             key reaches it: after it, a growing list would keep it out of reach.
           */}
-          <MarginLegalIsland
-            locale={locale}
-            t={t}
-            // Tiles fill the margin: with them the island is a row in the page.
-            boxClassName="tiles-chosen:xl:pointer-events-auto tiles-chosen:xl:static tiles-chosen:xl:block"
-            className="tiles-chosen:xl:static tiles-chosen:xl:flex-row tiles-chosen:xl:gap-x-4"
-          />
+          <LegalIsland locale={locale} t={t} className={FLOATING_LEGAL_ISLAND} />
 
           {page > 1 && (
             <FeedPageLink href={routes.feed(locale, page - 1, filterQuery)} rel="prev" className="self-start">
