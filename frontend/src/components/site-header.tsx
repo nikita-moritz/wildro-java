@@ -74,7 +74,8 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
   // its own part of the site only, never for an address that merely contains its word.
   const [, , section = "", sub = ""] = pathname.split("/");
   const onMap = section === "map";
-  const onMyEvents = section === "account" && sub === "events";
+  // The saved events are personal too, so they light "my events"; the archive lights "events".
+  const onMyEvents = section === "account" && (sub === "events" || sub === "saved");
   // "/de" only; an unknown path (the fallback before it is read) lights nothing.
   const onHome = pathname !== "" && section === "";
 
@@ -109,7 +110,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
 
   const links = [
     { href: routes.map(locale), label: t.nav.map, icon: MapIcon, active: onMap, types: slide(1) },
-    { href: routes.feed(locale), label: t.nav.events, icon: List, active: section === "events" || section === "event", types: slide(2) },
+    { href: routes.feed(locale), label: t.nav.events, icon: List, active: section === "events" || section === "event" || section === "archive", types: slide(2) },
     {
       href: routes.communities(locale),
       label: t.nav.communities,
