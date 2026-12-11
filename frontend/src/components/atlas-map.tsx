@@ -64,8 +64,9 @@ export function AtlasMap({
     return null;
   }
 
-  // "Near me" is the list's alone: the map is already about where.
-  const filter = { ...parseFilter(Object.fromEntries([...search.keys()].map((key) => [key, search.getAll(key)]))), near: null };
+  const parsed = parseFilter(Object.fromEntries([...search.keys()].map((key) => [key, search.getAll(key)])));
+  // "Near me" is the list's alone: the map is already about where. Behind the list it moves the map instead.
+  const filter = { ...parsed, near: null };
 
   return (
     // Under the header, whose islands float over the map, as on the map page before.
@@ -81,6 +82,7 @@ export function AtlasMap({
               feedHref={routes.feed(locale)}
               accessToken={accessToken}
               showList={onMap}
+              focus={onMap ? undefined : parsed.near}
               filters={
                 <FiltersPanel
                   action={routes.map(locale)}

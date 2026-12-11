@@ -252,6 +252,7 @@ export default function EventMap({
   t,
   filters,
   showList = true,
+  focus,
 }: {
   locale: Locale;
   filterQuery: string;
@@ -266,6 +267,12 @@ export default function EventMap({
   filters?: React.ReactNode;
   /** The list island; off behind the events list, where the map is only the backdrop. */
   showList?: boolean;
+  /**
+   * Behind a list: the place and radius of its "near" filter, which the map then
+   * shows as the map page's wheel does (owner's call, 2026-12-11); null without
+   * one. Left out on the map page, whose radius is the map's own.
+   */
+  focus?: { lat: number; lon: number; radiusKm: number } | null;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
@@ -286,6 +293,10 @@ export default function EventMap({
   // The view before "around me", to go back to when the chip is switched off.
   const before = useRef<{ center: [number, number]; zoom: number } | null>(null);
   const [around, setAround] = useState(false);
+  // The view before a list's "near" filter moved the map, to go back to when the filter goes.
+  const beforeFocus = useRef<MapView | null>(null);
+  // The map has loaded and can be moved; false again while a theme change rebuilds it.
+  const [ready, setReady] = useState(false);
   // The filter is read at each load rather than rebuilding the map with it:
   // a rebuild blinks and is one more billed Mapbox load.
   const filterRef = useRef(filterQuery);
@@ -532,10 +543,12 @@ export default function EventMap({
       map.on("moveend", schedule);
       reloadRef.current = () => load(true);
       setViewRadius(radiusOf(map));
+      setReady(true);
       load();
     });
 
     return () => {
+      setReady(false);
       clearTimeout(timer);
       inFlight?.abort();
       reloadRef.current = null;
@@ -611,6 +624,33 @@ export default function EventMap({
     showCircle(lat, lon, radiusKm, 400);
     setAround(true);
   }
+
+  // A list's radius moves the map behind it: the circle comes into view, and the view before it comes back when the filter goes.
+  const focusLat = focus?.lat;
+  const focusLon = focus?.lon;
+  const focusRadius = focus?.radiusKm;
+  const managed = focus !== undefined;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) {
+      return;
+    }
+    if (!managed) {
+      // On the map page the view is the visitor's: nothing to go back to.
+      beforeFocus.current = null;
+      return;
+    }
+    if (focusLat !== undefined && focusLon !== undefined && focusRadius !== undefined) {
+      if (!beforeFocus.current) {
+        const center = map.getCenter();
+        beforeFocus.current = { center: [center.lng, center.lat], zoom: map.getZoom() };
+      }
+      showCircle(focusLat, focusLon, focusRadius, 300);
+    } else if (beforeFocus.current) {
+      map.easeTo({ ...beforeFocus.current, duration: 400 });
+      beforeFocus.current = null;
+    }
+  }, [ready, managed, focusLat, focusLon, focusRadius]);
 
   function goBack() {
     setAround(false);
