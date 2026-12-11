@@ -5,6 +5,7 @@ import { BackLink } from "@/components/back-link";
 import { CommunityEditor } from "@/components/community/community-editor";
 import { GetReady } from "@/components/own/get-ready";
 import { Notice } from "@/components/own/notice";
+import { communityEditorExtras } from "@/lib/communities";
 import { getDictionary } from "@/lib/dictionaries";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
@@ -39,7 +40,13 @@ export default async function NewCommunityPage({ params }: PageProps<"/[locale]/
       ) : needsName || needsTerms ? (
         <GetReady locale={locale} t={t} next={routes.newCommunity(locale)} needsName={needsName} needsTerms={needsTerms} />
       ) : (
-        <CommunityEditor locale={locale} initial={null} t={t.community} managePath={routes.manageCommunity(locale, "{slug}")} />
+        <CommunityEditor
+          locale={locale}
+          initial={null}
+          t={t.community}
+          extras={communityEditorExtras(t)}
+          managePath={routes.manageCommunity(locale, "{slug}")}
+        />
       )}
     </main>
   );

@@ -89,6 +89,50 @@ class CommunityControllerTest {
 	}
 
 	@Test
+	void theListFiltersByActivityAndDistanceAndSorts() throws Exception {
+		this.mvc.perform(post("/v1/communities").with(person("owner"))
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"name":"Radler Aachen","description":"Wir fahren.","area":"Aachen","locale":"de",
+					 "activityTypes":["CYCLING","HIKING"],"latitude":50.7753,"longitude":6.0839}
+					"""))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.activityTypes[0]").value("CYCLING"))
+			.andExpect(jsonPath("$.latitude").value(50.7753));
+		create("owner", "Wandern ohne Ort").andExpect(status().isCreated());
+
+		this.mvc.perform(get("/v1/communities").param("type", "CYCLING"))
+			.andExpect(jsonPath("$.items.length()").value(1))
+			.andExpect(jsonPath("$.items[0].slug").value("radler-aachen"))
+			.andExpect(jsonPath("$.items[0].activityTypes[1]").value("HIKING"));
+		// Cologne is about 65 km from Aachen.
+		this.mvc.perform(get("/v1/communities").param("lat", "50.9375").param("lon", "6.9603").param("radiusKm", "50"))
+			.andExpect(jsonPath("$.items.length()").value(0));
+		this.mvc.perform(get("/v1/communities").param("lat", "50.9375").param("lon", "6.9603").param("radiusKm", "100"))
+			.andExpect(jsonPath("$.items[0].slug").value("radler-aachen"));
+		this.mvc.perform(get("/v1/communities").param("sort", "name"))
+			.andExpect(jsonPath("$.items[0].slug").value("radler-aachen"));
+		this.mvc.perform(get("/v1/communities").param("sort", "new"))
+			.andExpect(jsonPath("$.items[0].slug").value("wandern-ohne-ort"));
+		this.mvc.perform(get("/v1/communities").param("type", "LAVA")).andExpect(status().isBadRequest());
+		this.mvc.perform(get("/v1/communities").param("sort", "random")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void onesOwnListHoldsTheRoleAndSplitsLeadingFromBelonging() throws Exception {
+		create("owner", "Trailrunner Aachen").andExpect(status().isCreated());
+		this.mvc.perform(get("/v1/me/communities/list").with(person("owner")))
+			.andExpect(jsonPath("$[0].role").value("OWNER"))
+			.andExpect(jsonPath("$[0].status").value("ACTIVE"));
+		this.mvc.perform(get("/v1/me/communities/list").with(person("owner")).param("role", "member"))
+			.andExpect(jsonPath("$.length()").value(0));
+		this.mvc.perform(get("/v1/me/communities/list").with(person("owner")).param("role", "lead"))
+			.andExpect(jsonPath("$.length()").value(1));
+		this.mvc.perform(get("/v1/me/communities/list").with(person("stranger"))).andExpect(jsonPath("$.length()").value(0));
+		this.mvc.perform(get("/v1/me/communities/list")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void creatingNeedsTheCurrentTerms() throws Exception {
 		this.people.put(new Person("owner", "Ada", false));
 		create("owner", "Group").andExpect(jsonPath("$.code").value("TERMS_REQUIRED"));

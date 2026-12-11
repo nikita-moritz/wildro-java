@@ -35,7 +35,7 @@ class SecurityConfiguration {
 			// Reports are open to guests (DSA Art. 16), rate limited by address.
 			.requestMatchers(HttpMethod.POST, "/v1/communities/*/reports")
 			.permitAll()
-			.requestMatchers("/v1/communities", "/v1/communities/**", "/v1/me/communities")
+			.requestMatchers("/v1/communities", "/v1/communities/**", "/v1/me/communities", "/v1/me/communities/list")
 			.authenticated()
 			// Ownership is the superuser's to move (§18.4); taking down and putting back
 			// is also the moderator's (§18.1, roles table).

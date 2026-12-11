@@ -19,11 +19,14 @@ export function FeedQuickFilters({
   action,
   filterQuery,
   t,
+  dates = true,
   className,
 }: {
   action: string;
   filterQuery: string;
   t: QuickFilterText;
+  /** Off for the groups, which have no dates. */
+  dates?: boolean;
   className?: string;
 }) {
   const router = useRouter();
@@ -47,6 +50,7 @@ export function FeedQuickFilters({
       action={action}
       filterQuery={filterQuery}
       t={t}
+      dates={dates}
       className={className}
       radius={{
         value: set ? Number(set) : kept,

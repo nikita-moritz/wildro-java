@@ -210,6 +210,22 @@ export interface Dictionary {
   };
   /** The tabs over the events (owner's call, 2026-12-11): all, one's own, saved; and the switch, ahead or over. */
   eventsNav: { label: string; all: string; mine: string; saved: string; when: string; upcoming: string; past: string };
+  /** The groups list's tabs, order and role switch (owner's call, 2026-12-11: like the events). */
+  groupsNav: {
+    label: string;
+    all: string;
+    mine: string;
+    create: string;
+    sort: string;
+    sortMembers: string;
+    sortNew: string;
+    sortName: string;
+    role: string;
+    roleAll: string;
+    roleLead: string;
+    roleMember: string;
+    closed: string;
+  };
   /** Saved events: the bookmark on a card and the event page, and the list of them. */
   saved: {
     title: string;
@@ -464,6 +480,12 @@ export interface Dictionary {
     myLead: string;
     myEmpty: string;
     newCommunity: string;
+    /** What a group does and where it is based (owner's call, 2026-12-11): optional, for the list's filters. */
+    fieldActivities: string;
+    activitiesHint: string;
+    fieldPlace: string;
+    placeHint: string;
+    placeClear: string;
     editorNew: string;
     editorEdit: string;
     fieldName: string;

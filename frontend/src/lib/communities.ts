@@ -3,15 +3,24 @@ import "server-only";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { z } from "zod";
 
-import { communityServiceUrl, eventServiceUrl } from "@/lib/env";
+import type { CommunityEditorExtras } from "@/components/community/community-editor";
+import type { Dictionary } from "@/lib/dictionaries";
+import { communityServiceUrl, eventServiceUrl, mapboxToken } from "@/lib/env";
 import { eventCardSchema, TAGS } from "@/lib/events-api";
+import { groupFilterToParams, type GroupFilter } from "@/lib/group-filter";
 import { LOCALES, type Locale } from "@/lib/locales";
+import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
 
 /**
  * The community service as this frontend sees it (SPEC.md §18.3). Public reads
  * are cached and tagged like events; everything personal is read per request
  * with the person's JWT and never cached.
  */
+
+/** What the community editor needs beyond its own texts: the activities' names and the map picker. */
+export function communityEditorExtras(t: Dictionary): CommunityEditorExtras {
+  return { activity: t.activity, pickOnMap: t.own.pickOnMap, pickNoWebgl: t.own.pickNoWebgl, mapboxToken: mapboxToken() ?? null };
+}
 
 export const COMMUNITY_TAGS = {
   list: "communities:list",
@@ -21,7 +30,14 @@ export const COMMUNITY_TAGS = {
 const roleSchema = z.enum(["OWNER", "ADMIN", "MEMBER"]);
 export type Role = z.infer<typeof roleSchema>;
 
+/** A group's activities: the events' vocabulary; a name this frontend does not know is dropped. */
+const activitiesSchema = z
+  .array(z.string())
+  .default([])
+  .transform((values) => values.filter((value): value is ActivityType => (ACTIVITY_TYPES as readonly string[]).includes(value)));
+
 const summarySchema = z.object({
+  id: z.number().int(),
   slug: z.string(),
   name: z.string(),
   area: z.string(),
@@ -30,7 +46,13 @@ const summarySchema = z.object({
   logoUrl: z.string().nullish().transform((value) => value ?? null),
   /** Only tries the site out: shown with a "Test" badge. */
   test: z.boolean().default(false),
+  activityTypes: activitiesSchema,
+  /** In one's own list only: the group's state and one's role in it. */
+  status: z.enum(["ACTIVE", "CLOSED", "SUSPENDED"]).nullish().transform((value) => value ?? null),
+  role: z.enum(["OWNER", "ADMIN", "MEMBER"]).nullish().transform((value) => value ?? null),
 });
+
+export type CommunitySummary = z.infer<typeof summarySchema>;
 
 const listSchema = z.object({ items: z.array(summarySchema), page: z.number().int(), hasNext: z.boolean() });
 
@@ -48,6 +70,9 @@ export const communityPageSchema = z.object({
   closedAt: z.string().nullable(),
   logoUrl: z.string().nullish().transform((value) => value ?? null),
   test: z.boolean().default(false),
+  activityTypes: activitiesSchema,
+  latitude: z.number().nullish().transform((value) => value ?? null),
+  longitude: z.number().nullish().transform((value) => value ?? null),
 });
 
 export type CommunityPage = z.infer<typeof communityPageSchema>;
@@ -79,15 +104,20 @@ function service(path: string): URL {
   return new URL(path, base);
 }
 
-/** One page of the open groups, the largest first; `query` narrows them by name or town. */
-export async function listCommunities(page: number, query: string | null = null): Promise<z.infer<typeof listSchema>> {
+/** The filter as the community service reads it: the same names, the role only for one's own list. */
+function serviceParams(filter: GroupFilter): URLSearchParams {
+  const search = groupFilterToParams(filter);
+  search.set("sort", filter.sort);
+  return search;
+}
+
+/** One page of the open groups, by the list's filters (lib/group-filter.ts). */
+export async function listCommunities(page: number, filter: GroupFilter): Promise<z.infer<typeof listSchema>> {
   "use cache";
   cacheTag(COMMUNITY_TAGS.list);
   cacheLife("hours");
-  const search = new URLSearchParams({ page: String(page - 1) });
-  if (query) {
-    search.set("q", query);
-  }
+  const search = serviceParams({ ...filter, role: null });
+  search.set("page", String(page - 1));
   const response = await fetch(service(`/v1/communities?${search}`));
   if (!response.ok) {
     throw new Error(`community service answered ${response.status} for the list`);
@@ -162,6 +192,13 @@ export async function callCommunityService(
 export async function myCommunities(jwt: string): Promise<Standing[] | null> {
   const response = await callCommunityService("GET", "/v1/me/communities", jwt);
   const parsed = z.array(standingSchema).safeParse(response?.ok ? await response.json().catch(() => null) : null);
+  return parsed.success ? parsed.data : null;
+}
+
+/** One's own groups as list rows, closed ones too, with one's role, by the list's filters. */
+export async function myCommunityList(jwt: string, filter: GroupFilter): Promise<CommunitySummary[] | null> {
+  const response = await callCommunityService("GET", `/v1/me/communities/list?${serviceParams(filter)}`, jwt);
+  const parsed = z.array(summarySchema).safeParse(response?.ok ? await response.json().catch(() => null) : null);
   return parsed.success ? parsed.data : null;
 }
 

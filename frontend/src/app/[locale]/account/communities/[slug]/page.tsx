@@ -9,7 +9,7 @@ import { CommunityLogo } from "@/components/community/community-logo";
 import { Notice } from "@/components/own/notice";
 import { OwnEventSections } from "@/components/own/own-event-sections";
 import { Button } from "@/components/ui/button";
-import { getCommunity, getCommunityEvents, manages, membersOf, standingIn } from "@/lib/communities";
+import { communityEditorExtras, getCommunity, getCommunityEvents, manages, membersOf, standingIn } from "@/lib/communities";
 import { communityCode } from "@/lib/community-answer";
 import { getDictionary } from "@/lib/dictionaries";
 import { formatDay } from "@/lib/format";
@@ -144,8 +144,19 @@ export default async function ManageCommunityPage({ params, searchParams }: Page
           <h2 className="font-semibold">{c.editorEdit}</h2>
           <CommunityEditor
             locale={locale}
-            initial={{ slug, name: community.name, description: community.description, area: community.area, locale: community.locale, links: community.links }}
+            initial={{
+              slug,
+              name: community.name,
+              description: community.description,
+              area: community.area,
+              locale: community.locale,
+              links: community.links,
+              activityTypes: community.activityTypes,
+              latitude: community.latitude,
+              longitude: community.longitude,
+            }}
             t={c}
+            extras={communityEditorExtras(t)}
             managePath={routes.manageCommunity(locale, "{slug}")}
           />
         </section>

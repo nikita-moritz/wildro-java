@@ -55,10 +55,10 @@ export const routes = {
   moderationCommunities: (locale: Locale) => `/${locale}/moderation/communities`,
   // Public and indexable: community pages are search traffic (SPEC.md §18.3).
   // q, a name or a town, is a search: such an address is closed to crawlers like the filters.
-  communities: (locale: Locale, page = 1, q?: string | null) =>
-    withQuery(`/${locale}/communities`, page, q ? new URLSearchParams({ q }) : undefined),
+  communities: (locale: Locale, page = 1, query?: URLSearchParams) => withQuery(`/${locale}/communities`, page, query),
   community: (locale: Locale, slug: string) => `/${locale}/community/${slug}`,
-  myCommunities: (locale: Locale) => `/${locale}/account/communities`,
+  // One's own groups, a tab of the groups list like one's own events (owner's call, 2026-12-11).
+  myCommunities: (locale: Locale, query?: URLSearchParams) => withQuery(`/${locale}/communities/mine`, 1, query),
   newCommunity: (locale: Locale) => `/${locale}/account/communities/new`,
   manageCommunity: (locale: Locale, slug: string) => `/${locale}/account/communities/${slug}`,
   // Public and indexable, like the other legal pages.

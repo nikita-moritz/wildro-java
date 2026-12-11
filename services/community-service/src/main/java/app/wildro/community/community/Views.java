@@ -9,18 +9,22 @@ public final class Views {
 	private Views() {
 	}
 
-	/** A row of the public list. */
-	public record Summary(String slug, String name, String area, String locale, long memberCount, String logoUrl,
-			boolean test) {
+	/**
+	 * A row of a list: the public one, or one's own, where {@code status} and the
+	 * caller's {@code role} matter (null in the public list, which holds the active only).
+	 */
+	public record Summary(long id, String slug, String name, String area, String locale, long memberCount,
+			String logoUrl, boolean test, List<String> activityTypes, String status, Role role) {
 	}
 
 	/**
 	 * The public page. Only the number of members, never their names (§18.3).
 	 * {@code test}: a group that only tries the site out, shown with a badge.
+	 * {@code activityTypes} and the place are optional, for the list's filters.
 	 */
 	public record Page(long id, String slug, String name, String description, String area, String locale,
 			String status, List<String> links, long memberCount, Instant createdAt, Instant closedAt, String logoUrl,
-			boolean test) {
+			boolean test, List<String> activityTypes, Double latitude, Double longitude) {
 	}
 
 	/** The caller's standing in one community; {@code role} null when not a member. */

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { listCommunities } from "@/lib/communities";
 import { siteUrl } from "@/lib/env";
 import { getFeed, MAX_FEED_PAGE } from "@/lib/events-api";
+import { parseGroupFilter } from "@/lib/group-filter";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 
@@ -57,7 +58,7 @@ async function upcomingEventSlugs(): Promise<string[]> {
 async function communitySlugs(): Promise<string[]> {
   const slugs: string[] = [];
   for (let page = 1; page <= MAX_COMMUNITY_PAGE; page++) {
-    const list = await listCommunities(page);
+    const list = await listCommunities(page, parseGroupFilter({}));
     slugs.push(...list.items.map((community) => community.slug));
     if (!list.hasNext) {
       break;

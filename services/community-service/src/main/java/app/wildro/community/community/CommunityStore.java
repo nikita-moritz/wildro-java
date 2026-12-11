@@ -1,7 +1,11 @@
 package app.wildro.community.community;
 
+import java.sql.Array;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,18 +29,21 @@ public class CommunityStore {
 	}
 
 	public record Row(long id, String slug, String name, String description, String area, String locale, String status,
-			Instant createdAt, Instant closedAt, String logoFile, boolean test) {
+			Instant createdAt, Instant closedAt, String logoFile, boolean test, List<String> activityTypes,
+			Double latitude, Double longitude) {
 	}
 
 	public Optional<Row> find(String slug) {
 		return this.jdbc.sql("""
-				SELECT id, slug, name, description, area, locale, status, created_at, closed_at, logo_file, test
+				SELECT id, slug, name, description, area, locale, status, created_at, closed_at, logo_file, test,
+				       activity_types, latitude, longitude
 				FROM communities WHERE slug = :slug
 				""").param("slug", slug).query((rs, n) -> new Row(rs.getLong("id"), rs.getString("slug"),
 				rs.getString("name"), rs.getString("description"), rs.getString("area"), rs.getString("locale"),
 				rs.getString("status"), rs.getTimestamp("created_at").toInstant(),
 				rs.getTimestamp("closed_at") == null ? null : rs.getTimestamp("closed_at").toInstant(),
-				rs.getString("logo_file"), rs.getBoolean("test")))
+				rs.getString("logo_file"), rs.getBoolean("test"), activities(rs),
+				rs.getObject("latitude", Double.class), rs.getObject("longitude", Double.class)))
 			.optional();
 	}
 
@@ -49,14 +56,17 @@ public class CommunityStore {
 
 	long create(String slug, CommunityRequest request) {
 		long id = this.jdbc.sql("""
-				INSERT INTO communities (slug, name, description, area, locale)
-				VALUES (:slug, :name, :description, :area, :locale) RETURNING id
+				INSERT INTO communities (slug, name, description, area, locale, activity_types, latitude, longitude)
+				VALUES (:slug, :name, :description, :area, :locale, string_to_array(:types, ','), :lat, :lon) RETURNING id
 				""")
 			.param("slug", slug)
 			.param("name", request.name().strip())
 			.param("description", request.description().strip())
 			.param("area", request.area().strip())
 			.param("locale", request.locale())
+			.param("types", String.join(",", request.activityList()))
+			.param("lat", request.latitude())
+			.param("lon", request.longitude())
 			.query(Long.class)
 			.single();
 		replaceLinks(id, request.linkList());
@@ -66,7 +76,7 @@ public class CommunityStore {
 	void update(long id, CommunityRequest request) {
 		this.jdbc.sql("""
 				UPDATE communities SET name = :name, description = :description, area = :area, locale = :locale,
-				    updated_at = now()
+				    activity_types = string_to_array(:types, ','), latitude = :lat, longitude = :lon, updated_at = now()
 				WHERE id = :id
 				""")
 			.param("id", id)
@@ -74,6 +84,9 @@ public class CommunityStore {
 			.param("description", request.description().strip())
 			.param("area", request.area().strip())
 			.param("locale", request.locale())
+			.param("types", String.join(",", request.activityList()))
+			.param("lat", request.latitude())
+			.param("lon", request.longitude())
 			.update();
 		replaceLinks(id, request.linkList());
 	}
@@ -103,26 +116,73 @@ public class CommunityStore {
 			.single();
 	}
 
+	/** Earth's mean radius, for the distance on the sphere (haversine) of "near me". */
+	private static final double EARTH_KM = 6371.0088;
+
 	/**
-	 * Active communities, the largest first. {@code query} matches name or area
-	 * (a town, a region), blank matches all.
+	 * Communities by the list's filters (owner's call, 2026-12-11), {@code size + 1}
+	 * of them so the caller sees whether more follow. Public: the active ones.
+	 * One's own ({@code filter.member()} set): every one the person is in, closed
+	 * ones too, with their role, narrowed to those they lead or merely belong to.
+	 * {@code query} matches name or area (a town, a region), blank matches all.
+	 * A filter on activities or distance leaves out groups that name neither.
 	 */
-	List<Views.Summary> listActive(String query, int page, int size) {
-		return this.jdbc.sql("""
-				SELECT c.slug, c.name, c.area, c.locale, c.logo_file, c.test, count(m.user_id) AS members
-				FROM communities c LEFT JOIN memberships m ON m.community_id = c.id
-				WHERE c.status = 'ACTIVE'
-				  AND (lower(c.name) LIKE :pattern OR lower(c.area) LIKE :pattern)
-				GROUP BY c.id ORDER BY count(m.user_id) DESC, c.id
-				LIMIT :limit OFFSET :offset
-				""")
-			.param("pattern", containing(query))
-			.param("limit", size + 1)
-			.param("offset", page * size)
+	List<Views.Summary> search(GroupFilter filter, int page, int size) {
+		StringBuilder where = new StringBuilder("(lower(c.name) LIKE :pattern OR lower(c.area) LIKE :pattern)");
+		Map<String, Object> params = new HashMap<>();
+		params.put("pattern", containing(filter.query()));
+		params.put("limit", size + 1);
+		params.put("offset", page * size);
+		String join = "";
+		String roleColumn = "NULL";
+		if (filter.member() == null) {
+			where.append(" AND c.status = 'ACTIVE'");
+		}
+		else {
+			join = " JOIN memberships me ON me.community_id = c.id AND me.user_id = :member";
+			roleColumn = "me.role";
+			params.put("member", filter.member());
+			where.append(" AND c.status <> 'SUSPENDED'");
+			if (filter.leading() != null) {
+				where.append(filter.leading() ? " AND me.role IN ('OWNER', 'ADMIN')" : " AND me.role = 'MEMBER'");
+			}
+		}
+		if (!filter.types().isEmpty()) {
+			where.append(" AND c.activity_types && string_to_array(:types, ',')");
+			params.put("types", String.join(",", filter.types()));
+		}
+		String distance = "NULL";
+		if (filter.near() != null) {
+			distance = "(2 * " + EARTH_KM + " * asin(sqrt(power(sin(radians(c.latitude - :lat) / 2), 2)"
+					+ " + cos(radians(:lat)) * cos(radians(c.latitude)) * power(sin(radians(c.longitude - :lon) / 2), 2))))";
+			where.append(" AND c.latitude IS NOT NULL AND ").append(distance).append(" <= :radius");
+			params.put("lat", filter.near().latitude());
+			params.put("lon", filter.near().longitude());
+			params.put("radius", (double) filter.near().radiusKm());
+		}
+		String order = switch (filter.sort()) {
+			case NEW -> "c.created_at DESC, c.id DESC";
+			case NAME -> "lower(c.name), c.id";
+			case MEMBERS -> "count(m.user_id) DESC, c.id";
+		};
+		String sql = "SELECT c.id, c.slug, c.name, c.area, c.locale, c.logo_file, c.test, c.activity_types, c.status, "
+				+ roleColumn + " AS role, count(m.user_id) AS members"
+				+ " FROM communities c LEFT JOIN memberships m ON m.community_id = c.id" + join
+				+ " WHERE " + where + " GROUP BY c.id" + (filter.member() == null ? "" : ", me.role")
+				+ " ORDER BY " + order + " LIMIT :limit OFFSET :offset";
+		return this.jdbc.sql(sql)
+			.params(params)
 			// logoUrl carries the file name here; the service turns it into the address.
-			.query((rs, n) -> new Views.Summary(rs.getString("slug"), rs.getString("name"), rs.getString("area"),
-					rs.getString("locale"), rs.getLong("members"), rs.getString("logo_file"), rs.getBoolean("test")))
+			.query((rs, n) -> new Views.Summary(rs.getLong("id"), rs.getString("slug"), rs.getString("name"),
+					rs.getString("area"), rs.getString("locale"), rs.getLong("members"), rs.getString("logo_file"),
+					rs.getBoolean("test"), activities(rs), filter.member() == null ? null : rs.getString("status"),
+					rs.getString("role") == null ? null : Role.valueOf(rs.getString("role"))))
 			.list();
+	}
+
+	private static List<String> activities(ResultSet rs) throws SQLException {
+		Array array = rs.getArray("activity_types");
+		return array == null ? List.of() : List.of((String[]) array.getArray());
 	}
 
 	Optional<Role> roleOf(long community, String userId) {

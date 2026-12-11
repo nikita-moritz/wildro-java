@@ -89,6 +89,8 @@ const nextConfig: NextConfig = {
         ["account/saved", "events/saved"],
         ["archive", "events/past"],
         ["events/archive", "events/past"],
+        // One's own groups became a tab of the groups list; their settings stay in /account/communities/.
+        ["account/communities", "communities/mine"],
       ].map(([from, to]) => ({ source: `/:locale(${LOCALES.join("|")})/${from}`, destination: `/:locale/${to}`, permanent: true })),
       { source: "/datenschutz", destination: "/de/privacy", permanent: true },
       // Accounts, communities and terms are not part of stage one. Temporary,

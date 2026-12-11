@@ -101,12 +101,15 @@ export function QuickFilters({
   filterQuery,
   radius,
   t,
+  dates = true,
   className,
 }: {
   /** Where a new filter goes; the page path when not given. A list starts again at its first page. */
   action?: string;
   filterQuery: string;
   radius: QuickRadius;
+  /** The date chip; groups have no dates and leave it out. */
+  dates?: boolean;
   t: QuickFilterText;
   className?: string;
 }) {
@@ -232,22 +235,24 @@ export function QuickFilters({
           </MenuItem>
         ))}
       </QuickChip>
-      <QuickChip
-        name={t.date}
-        label={dateLabel}
-        active={date !== ""}
-        onToggle={toggleDate}
-        open={menu === "date"}
-        onOpenChange={(open) => setMenu(open ? "date" : null)}
-        onHover={(inside) => hover(inside ? "date" : null)}
-        options={t.options}
-      >
-        {(["today", "week", "month"] as const).map((preset) => (
-          <MenuItem key={preset} chosen={date === preset} onClick={() => (setDate(preset), setMenu(null))}>
-            {t[preset]}
-          </MenuItem>
-        ))}
-      </QuickChip>
+      {dates && (
+        <QuickChip
+          name={t.date}
+          label={dateLabel}
+          active={date !== ""}
+          onToggle={toggleDate}
+          open={menu === "date"}
+          onOpenChange={(open) => setMenu(open ? "date" : null)}
+          onHover={(inside) => hover(inside ? "date" : null)}
+          options={t.options}
+        >
+          {(["today", "week", "month"] as const).map((preset) => (
+            <MenuItem key={preset} chosen={date === preset} onClick={() => (setDate(preset), setMenu(null))}>
+              {t[preset]}
+            </MenuItem>
+          ))}
+        </QuickChip>
+      )}
       <QuickChip
         name={t.radius}
         label={radiusLabel}

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { siteUrl } from "@/lib/env";
 import { FILTER_PARAMS } from "@/lib/feed-filter";
+import { GROUP_PARAMS } from "@/lib/group-filter";
 
 /**
  * The same on every host. The dev host is kept out of the index by the
@@ -20,7 +21,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         // The account pages and the personal event tabs say nothing to a crawler.
-        disallow: ["/api/", "/*/sign-in", "/*/account", "/*/moderation", "/*/events/mine", "/*/events/saved", ...FILTER_PARAMS.flatMap((param) => [`/*?${param}=`, `/*&${param}=`])],
+        disallow: ["/api/", "/*/sign-in", "/*/account", "/*/moderation", "/*/events/mine", "/*/events/saved", "/*/communities/mine", ...[...FILTER_PARAMS, ...GROUP_PARAMS].flatMap((param) => [`/*?${param}=`, `/*&${param}=`])],
       },
     ],
     sitemap: `${siteUrl()}/sitemap.xml`,

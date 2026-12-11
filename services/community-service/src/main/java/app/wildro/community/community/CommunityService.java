@@ -60,11 +60,11 @@ public class CommunityService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<Views.Summary> list(String query, int page, int size) {
-		return this.store.listActive(query, page, size)
+	public List<Views.Summary> list(GroupFilter filter, int page, int size) {
+		return this.store.search(filter, page, size)
 			.stream()
-			.map((s) -> new Views.Summary(s.slug(), s.name(), s.area(), s.locale(), s.memberCount(),
-					this.logos.urlOf(s.logoUrl()), s.test()))
+			.map((s) -> new Views.Summary(s.id(), s.slug(), s.name(), s.area(), s.locale(), s.memberCount(),
+					this.logos.urlOf(s.logoUrl()), s.test(), s.activityTypes(), s.status(), s.role()))
 			.toList();
 	}
 
@@ -74,7 +74,8 @@ public class CommunityService {
 		CommunityStore.Row row = visible(slug);
 		return new Views.Page(row.id(), row.slug(), row.name(), row.description(), row.area(), row.locale(),
 				row.status(), this.store.links(row.id()), this.store.memberCount(row.id()), row.createdAt(),
-				row.closedAt(), this.logos.urlOf(row.logoFile()), row.test());
+				row.closedAt(), this.logos.urlOf(row.logoFile()), row.test(), row.activityTypes(), row.latitude(),
+				row.longitude());
 	}
 
 	/** The caller's role here, also what the event service asks before an event is written in this community's name. */
