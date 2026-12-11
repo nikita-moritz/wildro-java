@@ -26,7 +26,7 @@ export const routes = {
   account: (locale: Locale) => `/${locale}/account`,
   // The tabs of the events live under /events/ with the list (owner's call, 2026-12-11);
   // stage two's city pages there must not take these three words.
-  myEvents: (locale: Locale) => `/${locale}/events/mine`,
+  myEvents: (locale: Locale) => `/${locale}/events/myevents`,
   // The events one bookmarked: personal, like one's own.
   saved: (locale: Locale) => `/${locale}/events/saved`,
   // Public: published events that are over, newest first.
