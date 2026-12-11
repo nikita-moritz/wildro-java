@@ -84,8 +84,8 @@ const nextConfig: NextConfig = {
       { source: "/impressum", destination: "/de/legal-notice", permanent: true },
       // The event tabs moved under /events/ (owner's call, 2026-12-11); the editor stays in /account/events/.
       ...[
-        ["account/events", "events/myevents"],
-        ["events/mine", "events/myevents"],
+        ["account/events", "events/mine"],
+        ["events/myevents", "events/mine"],
         ["account/saved", "events/saved"],
         ["archive", "events/archive"],
       ].map(([from, to]) => ({ source: `/:locale(${LOCALES.join("|")})/${from}`, destination: `/:locale/${to}`, permanent: true })),

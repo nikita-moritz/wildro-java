@@ -20,7 +20,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         // The account pages and the personal event tabs say nothing to a crawler.
-        disallow: ["/api/", "/*/sign-in", "/*/account", "/*/moderation", "/*/events/myevents", "/*/events/saved", ...FILTER_PARAMS.flatMap((param) => [`/*?${param}=`, `/*&${param}=`])],
+        disallow: ["/api/", "/*/sign-in", "/*/account", "/*/moderation", "/*/events/mine", "/*/events/saved", ...FILTER_PARAMS.flatMap((param) => [`/*?${param}=`, `/*&${param}=`])],
       },
     ],
     sitemap: `${siteUrl()}/sitemap.xml`,

@@ -16,7 +16,7 @@ import { requestTime } from "@/lib/request-time";
 import { routes } from "@/lib/routes";
 import { requireSignedIn } from "@/lib/signed-in-page";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/events/myevents">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/events/mine">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
@@ -32,7 +32,7 @@ export const instant = false;
  * groups they are in. The group parts are built from the same cached public
  * reads as the group pages; only the list of memberships is per person.
  */
-export default async function MyEventsPage({ params }: PageProps<"/[locale]/events/myevents">) {
+export default async function MyEventsPage({ params }: PageProps<"/[locale]/events/mine">) {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
