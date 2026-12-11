@@ -14,11 +14,19 @@ const CLOSE_MS = 180;
  * A press (mouse, finger, Enter or Space) calls `step` and never toggles the
  * list; ArrowDown still opens it from the keyboard. A list opened by the mouse
  * leaves the focus where it was, so hovering never pulls it out of a text box.
+ * Without `step` a press opens the list (the legal menu: nothing to step through).
  */
-export function useHoverMenu(step: () => void) {
+export function useHoverMenu(step?: () => void) {
   const [open, setOpen] = useState(false);
   const closing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const byHover = useRef(false);
+  const press =
+    step ??
+    (() => {
+      clearTimeout(closing.current);
+      byHover.current = false;
+      setOpen(true);
+    });
 
   useEffect(() => () => clearTimeout(closing.current), []);
 
@@ -53,11 +61,11 @@ export function useHoverMenu(step: () => void) {
       onPointerLeave: leave,
       // Stops radix toggling the list on press; the click below steps instead.
       onPointerDown: (event: React.PointerEvent) => event.preventDefault(),
-      onClick: step,
+      onClick: press,
       onKeyDown: (event: React.KeyboardEvent) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          step();
+          press();
         }
       },
     },

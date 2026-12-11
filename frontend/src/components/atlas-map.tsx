@@ -6,9 +6,7 @@ import { useSyncExternalStore } from "react";
 import { EventMapLoader } from "@/components/event-map-loader";
 import type { MapText } from "@/components/event-map";
 import { FiltersPanel, type FiltersText } from "@/components/filters-panel";
-import { LegalIsland } from "@/components/legal-island";
 import { MapConsent, type MapConsentText } from "@/components/map-consent";
-import type { Dictionary } from "@/lib/dictionaries";
 import { filterToParams, parseFilter } from "@/lib/feed-filter";
 import { activeFilterCount } from "@/lib/filters-text";
 import type { Locale } from "@/lib/locales";
@@ -40,7 +38,6 @@ export function AtlasMap({
   t,
   consent,
   filtersText,
-  legal,
   unavailable,
 }: {
   locale: Locale;
@@ -48,7 +45,6 @@ export function AtlasMap({
   t: MapText;
   consent: MapConsentText;
   filtersText: FiltersText;
-  legal: Pick<Dictionary, "footer">;
   unavailable: string;
 }) {
   const pathname = usePathname();
@@ -101,19 +97,6 @@ export function AtlasMap({
           onMap && <p className="p-6 text-sm text-muted-foreground">{unavailable}</p>
         )}
       </div>
-
-      {/*
-        No footer on the map, but the imprint stays one click away from every page (§ 5 DDG):
-        under the list island on a wide screen, a line under the list on a phone.
-        The events list has its own (its page).
-      */}
-      {onMap && (
-        <LegalIsland
-          locale={locale}
-          t={legal}
-          className="z-20 shrink-0 border-t bg-card px-5 py-2 md:legal-island md:absolute md:grid md:grid-cols-3 md:gap-1 md:bottom-3 md:left-3 md:w-96"
-        />
-      )}
     </div>
   );
 }

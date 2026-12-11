@@ -34,6 +34,8 @@ export interface Dictionary {
     back: string;
     account: string;
     communities: string;
+    /** The header's menu with the imprint, privacy and the terms. */
+    legal: string;
     theme: { toggle: string; light: string; dark: string; system: string };
   };
   home: {

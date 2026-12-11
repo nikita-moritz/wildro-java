@@ -17,6 +17,7 @@ export const en: Dictionary = {
     back: "Back",
     account: "Account",
     communities: "Groups",
+    legal: "Legal",
     theme: { toggle: "Change theme", light: "Light", dark: "Dark", system: "System" },
   },
   home: {

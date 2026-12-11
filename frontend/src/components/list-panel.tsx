@@ -2,12 +2,9 @@ import { Plus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
 
-import { LegalIsland, PANEL_LEGAL_ISLAND } from "@/components/legal-island";
 import { Button } from "@/components/ui/button";
-import type { Dictionary } from "@/lib/dictionaries";
 import { LIST_TRANSITION } from "@/lib/list-transition";
 import { tip, type TipKey } from "@/lib/tip";
-import type { Locale } from "@/lib/locales";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,15 +19,11 @@ import { cn } from "@/lib/utils";
  * `scroller` wraps the scrolling part, for the feed's view transition.
  */
 export function ListPanel({
-  locale,
-  t,
   title,
   band,
   scroller = (node) => node,
   children,
 }: {
-  locale: Locale;
-  t: Dictionary;
   /** For search engines and screen readers only: the tabs say where one is (owner's call, 2026-11-23). */
   title: string;
   band: ReactNode;
@@ -42,7 +35,7 @@ export function ListPanel({
     <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
     <div
       data-feed-panel
-      className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none md:fixed md:top-[4.5rem] md:bottom-14 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:mx-0 md:w-auto md:max-w-none md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-card md:pt-0 md:pb-3 md:shadow-xl md:tiles-chosen:left-3 md:tiles-chosen:right-3"
+      className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none md:fixed md:top-18 md:bottom-3 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:mx-0 md:w-auto md:max-w-none md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-card md:pt-0 md:pb-3 md:shadow-xl md:tiles-chosen:left-3 md:tiles-chosen:right-3"
     >
       <h1 className="sr-only">{title}</h1>
 
@@ -59,12 +52,6 @@ export function ListPanel({
 
       {scroller(
         <div data-feed-scroller className="flex flex-col gap-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-4">
-          {/*
-            No footer under the panel (owner's call, 2026-12-10): the imprint floats
-            as on the map (§ 5 DDG). Before the content in the markup, so the Tab
-            key reaches it: after a growing list it would be out of reach.
-          */}
-          <LegalIsland locale={locale} t={t} className={PANEL_LEGAL_ISLAND} />
           {children}
         </div>,
       )}

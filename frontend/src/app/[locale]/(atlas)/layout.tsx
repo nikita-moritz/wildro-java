@@ -51,7 +51,6 @@ async function SharedMap({ locale }: { locale: Locale }) {
         privacyLink: t.map.consentPrivacyLink,
       }}
       filtersText={filtersText(t)}
-      legal={{ footer: t.footer }}
       unavailable={t.map.unavailable}
       t={{
         quick: quickFilterText(t),

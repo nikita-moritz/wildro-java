@@ -17,6 +17,7 @@ export const ru: Dictionary = {
     back: "Назад",
     account: "Аккаунт",
     communities: "Группы",
+    legal: "Правовая информация",
     theme: { toggle: "Сменить тему", light: "Светлая", dark: "Тёмная", system: "Системная" },
   },
   home: {

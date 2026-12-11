@@ -1,10 +1,11 @@
-import { FLOATING_LEGAL_ISLAND, LegalIsland } from "@/components/legal-island";
+import { SiteFooter } from "@/components/site-footer";
 import { getDictionary } from "@/lib/dictionaries";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/locales";
 
 /**
- * Every page of the account has no footer: the imprint floats, one click away
- * (§ 5 DDG). Once here instead of in each page.
+ * The account's pages end in the footer (owner's call, 2026-12-11): with the home
+ * page, the one place the legal links sit in a footer. Everywhere they are also in
+ * the header's menu (site-header.tsx). Once here instead of in each page.
  */
 export default async function AccountLayout({ children, params }: LayoutProps<"/[locale]/account">) {
   const { locale: segment } = await params;
@@ -12,7 +13,7 @@ export default async function AccountLayout({ children, params }: LayoutProps<"/
   return (
     <>
       {children}
-      <LegalIsland locale={locale} t={getDictionary(locale)} className={FLOATING_LEGAL_ISLAND} />
+      <SiteFooter locale={locale} t={getDictionary(locale)} />
     </>
   );
 }

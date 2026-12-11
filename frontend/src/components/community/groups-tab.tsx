@@ -76,8 +76,6 @@ export function GroupsTab({
   return (
     <main className="relative isolate flex flex-1 flex-col">
       <ListPanel
-        locale={locale}
-        t={t}
         title={tab === "all" ? t.community.listTitle : t.community.myTitle}
         band={
           <>

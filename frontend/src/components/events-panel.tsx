@@ -43,8 +43,6 @@ export function EventsPanel({
   const query = filterToParams(filter);
   return (
     <ListPanel
-      locale={locale}
-      t={t}
       title={title}
       scroller={scroller}
       band={

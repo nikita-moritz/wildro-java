@@ -6,8 +6,8 @@ type FooterLink = { href: string; label: string };
 
 /**
  * What the law asks for on every page (imprint, § 5 DDG; privacy) and the terms
- * people sign up under: the island over a page without a footer and the phone
- * menu. The imprint comes first.
+ * people sign up under: the header's menu on every page (a wide screen's legal
+ * menu, the phone's menu panel) and the footer. The imprint comes first.
  */
 export function legalLinks(locale: Locale, t: Pick<Dictionary, "footer">): FooterLink[] {
   return [

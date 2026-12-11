@@ -1,6 +1,6 @@
 "use client";
 
-import { Check,List, Map as MapIcon, Menu, Monitor, Moon, Sun, UserRound, Users, X } from "lucide-react";
+import { Check, List, Map as MapIcon, Menu, Monitor, Moon, Scale, Sun, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -201,6 +201,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
           <div className="hidden items-center gap-1.5 lg:flex">
             {languageMenu("end")}
             <ThemeMenu t={t} align="end" />
+            <LegalMenu locale={locale} t={t} />
             {accountLink}
           </div>
 
@@ -276,6 +277,34 @@ const THEMES = [
  * what is set. The list opens under a resting mouse; a press on the button
  * steps to the next one, light, dark, device and round again (owner's call, 2026-12-10).
  */
+/**
+ * Imprint, privacy and terms behind one button on a wide screen (owner's call,
+ * 2026-12-11): a labelled way to the imprint from every page (§ 5 DDG), now that
+ * the floating island is gone. On a phone the menu panel lists them.
+ */
+function LegalMenu({ locale, t }: { locale: Locale; t: HeaderText }) {
+  // Opens under a resting mouse like the other menus; a press opens it too.
+  const menu = useHoverMenu();
+  return (
+    <DropdownMenu modal={false} open={menu.open} onOpenChange={menu.onOpenChange}>
+      <DropdownMenuTrigger
+        {...menu.trigger}
+        aria-label={t.nav.legal}
+        className={cn(PILL, "w-11 cursor-pointer justify-center text-foreground hover:bg-muted data-[state=open]:bg-muted lg:w-10")}
+      >
+        <Scale className="h-4 w-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" {...menu.content}>
+        {legalLinks(locale, t).map(({ href, label }) => (
+          <DropdownMenuItem key={href} asChild>
+            <Link href={href}>{label}</Link>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function ThemeMenu({ t, align }: { t: HeaderText; align: "start" | "end" }) {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
