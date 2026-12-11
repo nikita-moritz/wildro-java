@@ -69,6 +69,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
       <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
         <EventsPanel
           current="all"
+          when="upcoming"
           locale={locale}
           t={t}
           title={t.feed.title}

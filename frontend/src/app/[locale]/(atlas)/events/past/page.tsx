@@ -14,7 +14,7 @@ import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
 
-export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/events/archive">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/events/past">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
@@ -27,7 +27,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[lo
   return {
     title: page > 1 ? `${t.archive.title} · ${page}` : t.archive.title,
     description: t.archive.lead,
-    alternates: alternatesFor((each) => routes.archive(each, page), locale),
+    alternates: alternatesFor((each) => routes.past(each, page), locale),
   };
 }
 
@@ -38,7 +38,7 @@ export const instant = false;
  * 2026-12-11), in black and white. The feed's page in every other way: the same
  * filters, and the list grows while scrolling, with ?page= for crawlers.
  */
-export default async function ArchivePage({ params, searchParams }: PageProps<"/[locale]/events/archive">) {
+export default async function ArchivePage({ params, searchParams }: PageProps<"/[locale]/events/past">) {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
@@ -58,9 +58,9 @@ export default async function ArchivePage({ params, searchParams }: PageProps<"/
 
   return (
     <main className="relative isolate flex flex-1 flex-col">
-      <EventsPanel current="archive" locale={locale} t={t} title={t.archive.title} action={routes.archive(locale)} filter={filter}>
+      <EventsPanel current="all" when="past" locale={locale} t={t} title={t.archive.title} action={routes.past(locale)} filter={filter}>
         {page > 1 && (
-          <FeedPageLink href={routes.archive(locale, page - 1, filterQuery)} rel="prev" className="self-start">
+          <FeedPageLink href={routes.past(locale, page - 1, filterQuery)} rel="prev" className="self-start">
             {t.archive.previous}
           </FeedPageLink>
         )}
@@ -72,7 +72,7 @@ export default async function ArchivePage({ params, searchParams }: PageProps<"/
         ) : (
           <FeedList
             key={page}
-            list="archive"
+            list="past"
             locale={locale}
             initialItems={archive.items}
             page={page}

@@ -23,10 +23,10 @@ export async function GET(request: Request): Promise<Response> {
 
   const list = query.get("list") ?? "feed";
   if (!(FEED_SOURCES as readonly string[]).includes(list)) {
-    return Response.json({ error: "list must be feed or archive" }, { status: 400 });
+    return Response.json({ error: "list must be feed or past" }, { status: 400 });
   }
   const filter = parseFilter(paramsOf(query));
-  const feed = list === "archive" ? await getArchive(locale, page, filter) : await getFeed(locale, page, filter);
+  const feed = list === "past" ? await getArchive(locale, page, filter) : await getFeed(locale, page, filter);
   if (feed.items.length === 0) {
     return Response.json({ error: "past the end of the feed" }, { status: 404 });
   }

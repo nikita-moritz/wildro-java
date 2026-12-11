@@ -1,5 +1,17 @@
 import type { Locale } from "@/lib/locales";
 
+/** Which tab of the events, and whether it shows what is ahead or what is over (owner's call, 2026-12-11). */
+export type EventsTab = "all" | "mine" | "saved";
+export type EventsWhen = "upcoming" | "past";
+
+/** A tab of the events, ahead or past, with the filters given. */
+export function eventsTab(locale: Locale, tab: EventsTab, when: EventsWhen, query?: URLSearchParams): string {
+  if (tab === "all") {
+    return when === "past" ? routes.past(locale, 1, query) : routes.feed(locale, 1, query);
+  }
+  return tab === "mine" ? routes.myEvents(locale, when, query) : routes.saved(locale, when, query);
+}
+
 /**
  * The shape of every public address, written once. Links, canonical tags,
  * hreflang alternates and the sitemap are all built from here, so an address
@@ -24,13 +36,16 @@ export const routes = {
   // next: where to return after signing in, a path of this site (lib/signed-in-page.ts checks it).
   signIn: (locale: Locale, next?: string) => `/${locale}/sign-in${next ? `?next=${encodeURIComponent(next)}` : ""}`,
   account: (locale: Locale) => `/${locale}/account`,
-  // The tabs of the events live under /events/ with the list (owner's call, 2026-12-11);
-  // stage two's city pages there must not take these three words.
-  myEvents: (locale: Locale) => `/${locale}/events/mine`,
+  // The tabs of the events live under /events/ with the list (owner's call, 2026-12-11),
+  // each ahead or past (/past); stage two's city pages there must not take these words.
+  // Public: published events that are over, newest first, the archive.
+  past: (locale: Locale, page = 1, query?: URLSearchParams) => withQuery(`/${locale}/events/past`, page, query),
+  myEvents: (locale: Locale, when: EventsWhen = "upcoming", query?: URLSearchParams) =>
+    withQuery(`/${locale}/events/mine${when === "past" ? "/past" : ""}`, 1, query),
   // The events one bookmarked: personal, like one's own.
-  saved: (locale: Locale) => `/${locale}/events/saved`,
-  // Public: published events that are over, newest first.
-  archive: (locale: Locale, page = 1, query?: URLSearchParams) => withQuery(`/${locale}/events/archive`, page, query),  /** A blank event, a copy of one's own (`from`), or one for a group one runs (`group`). */
+  saved: (locale: Locale, when: EventsWhen = "upcoming", query?: URLSearchParams) =>
+    withQuery(`/${locale}/events/saved${when === "past" ? "/past" : ""}`, 1, query),
+  /** A blank event, a copy of one's own (`from`), or one for a group one runs (`group`). */
   newEvent: (locale: Locale, start: { from?: string; group?: string } = {}) => {
     const query = new URLSearchParams(Object.entries(start).filter(([, value]) => value) as [string, string][]).toString();
     return `/${locale}/account/events/new${query ? `?${query}` : ""}`;

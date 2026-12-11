@@ -175,7 +175,7 @@ export function FeedList({
               update={{ [FEED_UPDATE]: "feed-move", default: "none" }}
               exit={{ [FEED_UPDATE]: "feed-out", default: "none" }}
             >
-              <EventListItem event={event} locale={locale} text={text} index={index} words={words} past={list === "archive"} />
+              <EventListItem event={event} locale={locale} text={text} index={index} words={words} past={list === "past"} />
             </ViewTransition>
           )),
         )}

@@ -1,7 +1,7 @@
 import { MAX_FEED_PAGE } from "@/lib/events-api";
 
 /** The two lists that grow while scrolling: what is ahead, and the archive. */
-export const FEED_SOURCES = ["feed", "archive"] as const;
+export const FEED_SOURCES = ["feed", "past"] as const;
 export type FeedSource = (typeof FEED_SOURCES)[number];
 
 /**
