@@ -173,12 +173,13 @@ export async function getFeed(locale: Locale, page: number, filter: FeedFilter =
  * Published events that have passed, the most recent first: the archive
  * (owner's call, 2026-12-11). Cached with the feed, which every write drops.
  */
-export async function getArchive(locale: Locale, page: number): Promise<FeedPage> {
+export async function getArchive(locale: Locale, page: number, filter: FeedFilter = EMPTY_FILTER): Promise<FeedPage> {
   "use cache";
   cacheTag(TAGS.feed);
   cacheLife("hours");
 
   const url = new URL("/v1/events/archive", eventServiceUrl());
+  filterToParams(filter).forEach((value, key) => url.searchParams.append(key, value));
   url.searchParams.set("locale", locale);
   url.searchParams.set("page", String(page - 1));
   url.searchParams.set("size", String(FEED_PAGE_SIZE));

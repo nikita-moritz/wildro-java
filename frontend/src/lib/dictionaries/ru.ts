@@ -215,7 +215,6 @@ export const ru: Dictionary = {
   saved: {
     title: "Сохранённые события",
     empty: "Пока ничего не сохранено. Нажми на закладку у любого события.",
-    upcoming: "Предстоящие",
     past: "Прошедшие",
     save: "Сохранить",
     unsave: "Сохранено",
@@ -291,13 +290,6 @@ export const ru: Dictionary = {
   },
   own: {
     myEventsTitle: "Мои события",
-    sectionMine: "Мои",
-    sectionGroupEvents: "Из моих групп",
-    groupEventsEmpty: "В твоих группах пока ничего не запланировано.",
-    sectionLeading: "Группы, которые я веду",
-    sectionMember: "Группы, где я участник",
-    groupsEmpty: "Ты пока не состоишь ни в одной группе.",
-    findGroups: "Найти группы",
     empty: "У тебя пока нет своих событий.",
     statusDRAFT: "Черновик",
     statusPUBLISHED: "Опубликовано",

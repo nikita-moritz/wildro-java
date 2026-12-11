@@ -1,9 +1,6 @@
 package app.wildro.event.read;
 
-import app.wildro.event.domain.ActivityType;
-import app.wildro.event.domain.Difficulty;
 import app.wildro.event.domain.Event;
-import app.wildro.event.domain.SearchText;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,12 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.Clock;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Public, read-only, unauthenticated: a visitor sees events without signing in
@@ -110,10 +102,10 @@ class EventReadController {
 				filter(types, difficulties, from, to, minKm, maxKm, null, null, null, price, q, communities));
 	}
 
-	/** Published events that have passed, the most recent first: the archive. */
+	/** Published events that have passed, the most recent first: the archive, with the feed's filters. */
 	@GetMapping("/archive")
 	FeedPage archive(@RequestParam String locale, @RequestParam(defaultValue = "0") int page,
-			@RequestParam(defaultValue = "12") int size) {
+			@RequestParam(defaultValue = "12") int size, FilterParams filter) {
 		requireLocale(locale);
 		if (page < 0 || page > MAX_PAGE) {
 			throw badRequest("page must be between 0 and " + MAX_PAGE);
@@ -121,7 +113,7 @@ class EventReadController {
 		if (size < 1 || size > MAX_SIZE) {
 			throw badRequest("size must be between 1 and " + MAX_SIZE);
 		}
-		return this.reader.archive(locale, page, size);
+		return this.reader.archive(locale, page, size, filter.toFilter());
 	}
 
 	/** A community's upcoming events, for its page. */
@@ -169,63 +161,8 @@ class EventReadController {
 	private static FeedFilter filter(List<String> types, List<String> difficulties, String from, String to,
 			BigDecimal minKm, BigDecimal maxKm, Double lat, Double lon, Integer radiusKm, String price, String q,
 			List<Long> communities) {
-		try {
-			FeedFilter.Near near = null;
-			if (lat != null || lon != null || radiusKm != null) {
-				if (lat == null || lon == null || radiusKm == null) {
-					throw new IllegalArgumentException("lat, lon and radiusKm go together");
-				}
-				near = new FeedFilter.Near(lat, lon, radiusKm);
-			}
-			if ((minKm != null && minKm.signum() < 0) || (maxKm != null && maxKm.signum() < 0)) {
-				throw new IllegalArgumentException("distances must not be negative");
-			}
-			return new FeedFilter(enums(types, ActivityType.class), enums(difficulties, Difficulty.class),
-					day(from, "from"), day(to, "to"), minKm, maxKm, near, cost(price), SearchText.words(q),
-					communities == null ? Set.of() : new HashSet<>(communities));
-		}
-		catch (IllegalArgumentException ex) {
-			throw badRequest(ex.getMessage());
-		}
-	}
-
-	/** {@code free} or {@code paid}; anything else is a bad request, absent means either. */
-	private static FeedFilter.Cost cost(String price) {
-		if (price == null || price.isBlank()) {
-			return null;
-		}
-		return switch (price) {
-			case "free" -> FeedFilter.Cost.FREE;
-			case "paid" -> FeedFilter.Cost.PAID;
-			default -> throw new IllegalArgumentException("price must be free or paid");
-		};
-	}
-
-	private static <E extends Enum<E>> Set<E> enums(List<String> values, Class<E> type) {
-		Set<E> result = EnumSet.noneOf(type);
-		if (values != null) {
-			for (String value : values) {
-				try {
-					result.add(Enum.valueOf(type, value));
-				}
-				catch (IllegalArgumentException ex) {
-					throw new IllegalArgumentException("unknown " + type.getSimpleName() + ": " + value);
-				}
-			}
-		}
-		return result;
-	}
-
-	private static LocalDate day(String value, String name) {
-		if (value == null || value.isBlank()) {
-			return null;
-		}
-		try {
-			return LocalDate.parse(value);
-		}
-		catch (DateTimeParseException ex) {
-			throw new IllegalArgumentException(name + " must be a date like 2026-10-03");
-		}
+		return new FilterParams(types, difficulties, from, to, minKm, maxKm, lat, lon, radiusKm, price, q, communities)
+			.toFilter();
 	}
 
 	private static void requireLocale(String locale) {

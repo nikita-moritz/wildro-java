@@ -94,6 +94,50 @@ class SavedAndArchiveTest {
 			.andExpect(jsonPath("$.items[?(@.slug == '" + passed + "')]").doesNotExist());
 	}
 
+	@Test
+	void theSavedListAndTheArchiveTakeTheFeedsFilters() throws Exception {
+		String slug = publish("Abendrunde im Venn");
+		this.mvc.perform(put("/v1/own/saved/" + slug).with(person("u2"))).andExpect(status().isNoContent());
+
+		this.mvc.perform(get("/v1/own/saved").with(person("u2")).param("locale", "de").param("type", "HIKING"))
+			.andExpect(jsonPath("$[0].slug").value(slug));
+		this.mvc.perform(get("/v1/own/saved").with(person("u2")).param("locale", "de").param("type", "CYCLING"))
+			.andExpect(jsonPath("$").isEmpty());
+		this.mvc.perform(get("/v1/own/saved").with(person("u2")).param("locale", "de").param("q", "Abendrunde"))
+			.andExpect(jsonPath("$[0].slug").value(slug));
+
+		this.jdbc.sql("UPDATE events SET starts_at = now() - interval '3 days', passes_at = now() - interval '2 days'"
+				+ " WHERE slug = :slug")
+			.param("slug", slug)
+			.update();
+		this.mvc.perform(get("/v1/events/archive").param("locale", "de").param("type", "CYCLING"))
+			.andExpect(jsonPath("$.items[?(@.slug == '" + slug + "')]").doesNotExist());
+		this.mvc.perform(get("/v1/events/archive").param("locale", "de").param("type", "HIKING"))
+			.andExpect(jsonPath("$.items[?(@.slug == '" + slug + "')]").exists());
+		this.mvc.perform(get("/v1/events/archive").param("locale", "de").param("type", "SWIMMING_IN_LAVA"))
+			.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void mineHoldsOnesOwnDraftsButOthersOnlyThroughTheirPublicGroupEvents() throws Exception {
+		String draft = slugOf(this.mvc.perform(post("/v1/own/events").with(person("u1"))
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(body("Mein Entwurf", IN_A_WEEK))).andReturn().getResponse().getContentAsString());
+		String published = publish("Meine Runde");
+
+		this.mvc.perform(get("/v1/own/mine").with(person("u1")).param("locale", "de"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[?(@.card.slug == '" + draft + "')].status").value("DRAFT"))
+			.andExpect(jsonPath("$[?(@.card.slug == '" + published + "')].status").value("PUBLISHED"));
+		this.mvc.perform(get("/v1/own/mine").with(person("u1")).param("locale", "de").param("q", "Entwurf"))
+			.andExpect(jsonPath("$[?(@.card.slug == '" + published + "')]").doesNotExist())
+			.andExpect(jsonPath("$[?(@.card.slug == '" + draft + "')]").exists());
+		// Someone else sees neither: these are not events of any group of theirs.
+		this.mvc.perform(get("/v1/own/mine").with(person("u2")).param("locale", "de"))
+			.andExpect(jsonPath("$").isEmpty());
+		this.mvc.perform(get("/v1/own/mine").param("locale", "de")).andExpect(status().isUnauthorized());
+	}
+
 	private String publish(String name) throws Exception {
 		String json = this.mvc.perform(post("/v1/own/events").with(person("u1"))
 			.param("publish", "true")

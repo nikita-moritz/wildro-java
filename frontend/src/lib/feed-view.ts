@@ -9,6 +9,13 @@
  */
 export type FeedView = "list" | "tiles";
 
+/**
+ * Every events list, marked data-feed, which scopes the `tiles:` variant to it
+ * (globals.css). Tiles fill the row at 18rem or more each: one on a phone, four
+ * or five on a laptop.
+ */
+export const FEED_LIST_CLASS = "flex flex-col gap-3 tiles:grid tiles:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]";
+
 const KEY = "wildro-feed-view";
 const ATTRIBUTE = "data-feed-view";
 

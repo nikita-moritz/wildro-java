@@ -214,7 +214,6 @@ export interface Dictionary {
   saved: {
     title: string;
     empty: string;
-    upcoming: string;
     past: string;
     /** The bookmark's label while the event is not saved, and once it is. */
     save: string;
@@ -273,13 +272,6 @@ export interface Dictionary {
   };
   own: {
     myEventsTitle: string;
-    sectionMine: string;
-    sectionGroupEvents: string;
-    groupEventsEmpty: string;
-    sectionLeading: string;
-    sectionMember: string;
-    groupsEmpty: string;
-    findGroups: string;
     empty: string;
     statusDRAFT: string;
     statusPUBLISHED: string;

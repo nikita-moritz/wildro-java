@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import app.wildro.event.domain.Event;
 import app.wildro.event.read.EventCard;
+import app.wildro.event.read.FilterParams;
 
 /**
  * {@code /v1/own/saved}: the events a signed-in person keeps for later. Reached
@@ -33,13 +34,17 @@ class SavedEventController {
 		this.saved = saved;
 	}
 
-	/** The saved events still public, as cards, soonest first. */
+	/** The saved events still public that pass the feed's filters, as cards, soonest first. */
 	@GetMapping
-	List<EventCard> list(@AuthenticationPrincipal Jwt token, @RequestParam String locale) {
+	List<EventCard> list(@AuthenticationPrincipal Jwt token, @RequestParam String locale, FilterParams filter) {
+		requireLocale(locale);
+		return this.saved.cards(token.getSubject(), locale, filter.toFilter());
+	}
+
+	static void requireLocale(String locale) {
 		if (!Event.LOCALES.contains(locale)) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "locale must be one of " + Event.LOCALES);
 		}
-		return this.saved.cards(token.getSubject(), locale);
 	}
 
 	/** Just the addresses, for the buttons: which of the events on a page are saved. */

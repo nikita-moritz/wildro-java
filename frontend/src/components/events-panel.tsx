@@ -3,18 +3,23 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { EventsNav, type EventsTab } from "@/components/events-nav";
+import { FeedQuickFilters } from "@/components/feed-quick-filters";
+import { FeedViewToggle } from "@/components/feed-view-toggle";
+import { FiltersPanel } from "@/components/filters-panel";
 import { LegalIsland, PANEL_LEGAL_ISLAND } from "@/components/legal-island";
+import { SearchBox } from "@/components/search-box";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/lib/dictionaries";
+import { filterToParams, type FeedFilter } from "@/lib/feed-filter";
+import { activeFilterCount, filtersText, quickFilterText } from "@/lib/filters-text";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
-import { cn } from "@/lib/utils";
 
 /**
  * Straight to the editor; a guest signs in first and comes back to it.
  * Not prefetched: the page behind it reads the session. Only the + on a phone.
  */
-export function NewEventButton({ locale, label }: { locale: Locale; label: string }) {
+function NewEventButton({ locale, label }: { locale: Locale; label: string }) {
   return (
     <Button asChild className="h-11 w-11 gap-1.5 rounded-full px-0 sm:w-auto sm:px-4 lg:h-10">
       <Link href={routes.newEvent(locale)} prefetch={false} aria-label={label}>
@@ -27,15 +32,15 @@ export function NewEventButton({ locale, label }: { locale: Locale; label: strin
 
 /**
  * The frame of the four event tabs, all, mine, saved and the archive (owner's
- * call, 2026-12-11: one look for all of them). On a phone the column of the
- * page, its band sticking under the header. From md up a panel over the map,
- * the map showing round its edges (owner's call, 2026-12-10), placed like the
- * map's own list island: the band on top, and below it only the content
- * scrolls, set in from the rounded corners, so the scrollbar runs beside the
- * events alone.
+ * call, 2026-12-11: one look, the same search, filters, quick chips and view
+ * switch on each, and list or tiles kept from one to the next, lib/feed-view.ts).
+ * On a phone the column of the page, its band sticking under the header. From
+ * md up a panel over the map, the map showing round its edges (owner's call,
+ * 2026-12-10), placed like the map's own list island: the band on top, and below
+ * it only the content scrolls, set in from the rounded corners, so the scrollbar
+ * runs beside the events alone. Tiles use the whole width (owner's call, 2026-11-03).
  *
- * `tiles`: the feed alone offers tiles, which use the whole width (owner's
- * call, 2026-11-03); the other tabs keep the list's column.
+ * `action` is the tab's own address: searching and filtering stay on the tab.
  * `scroller` wraps the scrolling part, for the feed's view transition.
  */
 export function EventsPanel({
@@ -43,8 +48,8 @@ export function EventsPanel({
   locale,
   t,
   title,
-  band,
-  tiles = false,
+  action,
+  filter,
   scroller = (node) => node,
   children,
 }: {
@@ -52,18 +57,15 @@ export function EventsPanel({
   locale: Locale;
   t: Dictionary;
   title: string;
-  band?: ReactNode;
-  tiles?: boolean;
+  action: string;
+  filter: FeedFilter;
   scroller?: (node: ReactNode) => ReactNode;
   children: ReactNode;
 }) {
   return (
     <div
-      data-feed-panel={tiles ? "" : undefined}
-      className={cn(
-        "mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-4 pb-6 md:fixed md:top-[4.5rem] md:bottom-14 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:mx-0 md:w-auto md:max-w-none md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-card md:pt-0 md:pb-3 md:shadow-xl",
-        tiles && "tiles-chosen:max-w-none md:tiles-chosen:left-3 md:tiles-chosen:right-3",
-      )}
+      data-feed-panel
+      className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none md:fixed md:top-[4.5rem] md:bottom-14 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:mx-0 md:w-auto md:max-w-none md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-card md:pt-0 md:pb-3 md:shadow-xl md:tiles-chosen:left-3 md:tiles-chosen:right-3"
     >
       {/* For search engines and screen readers only: the tabs say where one is (owner's call, 2026-11-23). */}
       <h1 className="sr-only">{title}</h1>
@@ -76,8 +78,18 @@ export function EventsPanel({
         call, 2026-11-03: with see-through gaps the search box got lost in them.
       */}
       <div className="sticky top-16 z-40 -mx-4 flex flex-wrap items-center gap-2 bg-background px-4 py-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-16 before:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-background after:to-transparent md:relative md:top-0 md:mx-0 md:shrink-0 md:bg-card md:pt-4 md:pb-3 md:before:hidden md:after:from-card">
-        <EventsNav current={current} locale={locale} t={t.eventsNav} className={cn("basis-full", band && "pb-1")} />
-        {band}
+        <EventsNav current={current} locale={locale} t={t.eventsNav} className="basis-full pb-1" />
+        {/* Over the full-width tiles the box keeps a readable width; view and filters go to the right edge. */}
+        <div className="min-w-0 flex-1 tiles-chosen:max-w-2xl">
+          <SearchBox action={action} value={filter.q} others={filterToParams({ ...filter, q: null }).toString()} t={t.feed.search} />
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <NewEventButton locale={locale} label={t.feed.create} />
+          <FeedViewToggle t={t.feed.view} />
+          <FiltersPanel action={action} locale={locale} filter={filter} activeCount={activeFilterCount(filter)} t={filtersText(t)} />
+        </div>
+        {/* The same three quick chips as on the map (owner's call, 2026-12-10), on a row of their own. */}
+        <FeedQuickFilters action={action} filterQuery={filterToParams(filter).toString()} t={quickFilterText(t)} className="basis-full" />
       </div>
 
       {scroller(

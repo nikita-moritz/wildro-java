@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.wildro.event.read.EventCard;
 import app.wildro.event.read.EventReader;
+import app.wildro.event.read.FeedFilter;
 
 /**
  * Who keeps which event. Only what the public may open can be saved or shows
@@ -39,13 +40,13 @@ class SavedEvents {
 	}
 
 	@Transactional(readOnly = true)
-	List<EventCard> cards(String user, String locale) {
+	List<EventCard> cards(String user, String locale, FeedFilter filter) {
 		List<Long> ids = this.jdbc.sql("SELECT e.id FROM saved_events s JOIN events e ON e.id = s.event_id"
 				+ " WHERE s.user_id = :user AND " + VISIBLE)
 			.param("user", user)
 			.query(Long.class)
 			.list();
-		return this.reader.cards(ids, locale);
+		return this.reader.cards(ids, locale, filter);
 	}
 
 	@Transactional(readOnly = true)

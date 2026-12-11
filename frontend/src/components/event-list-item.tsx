@@ -64,6 +64,12 @@ export function eventCardText(t: Dictionary): EventCardText {
   };
 }
 
+/** The state of one's own event when it is not simply published, as its card shows it. */
+export interface EventState {
+  label: string;
+  unlisted: boolean;
+}
+
 /**
  * One event of the events list, as a row or as a tile (SPEC.md §0.3.2).
  *
@@ -84,6 +90,8 @@ export function EventListItem({
   text,
   index,
   words = [],
+  past = false,
+  state,
 }: {
   event: EventCard;
   locale: Locale;
@@ -92,6 +100,14 @@ export function EventListItem({
   index: number;
   /** Searched words to mark in name, place and organiser (SPEC.md §0.3.1). */
   words?: string[];
+  /** Over already: the picture in black and white, to tell at a glance (owner's call, 2026-12-11). */
+  past?: boolean;
+  /**
+   * One's own event that is not simply published (the "mine" tab): its state as a
+   * badge. A draft or a suspended event has no public page (`unlisted`), so it
+   * opens in the editor and cannot be saved.
+   */
+  state?: EventState;
 }) {
   const ActivityIcon = ACTIVITY_ICON[event.activityType];
 
@@ -100,16 +116,24 @@ export function EventListItem({
       className="fade-up group relative flex overflow-hidden rounded-xl border bg-card tiles:flex-col transition-all hover:border-primary/30 hover:bg-muted/30 focus-within:ring-2 focus-within:ring-ring/50"
       style={{ animationDelay: `${Math.min(index * 40, 300)}ms` }}
     >
-      <Cover event={event} locale={locale} text={text} />
+      <Cover event={event} locale={locale} text={text} past={past} saveable={!state?.unlisted} />
 
       <div className="flex min-w-0 flex-1 flex-col p-3.5 sm:p-4 tiles:p-3.5">
         <h3 className="mb-2.5 text-sm leading-snug font-semibold tiles:line-clamp-2">
-          <Link href={routes.event(locale, event.slug)} className="after:absolute after:inset-0 focus-visible:outline-none">
+          <Link
+            href={state?.unlisted ? routes.editEvent(locale, event.slug) : routes.event(locale, event.slug)}
+            className="after:absolute after:inset-0 focus-visible:outline-none"
+          >
             <Highlighted text={event.name} words={words} />
           </Link>
         </h3>
 
         <div className="mb-2.5 flex flex-wrap gap-1.5">
+          {state && (
+            <span className="flex items-center rounded-full border border-foreground/20 bg-background px-2 py-0.5 text-[10px] font-semibold">
+              {state.label}
+            </span>
+          )}
           {event.test && <TestBadge label={text.testBadge} hint={text.testHint} />}
           <span className="flex items-center gap-1 rounded-full border bg-muted/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
             <ActivityIcon className="h-2.5 w-2.5" />
@@ -162,9 +186,22 @@ export function EventListItem({
  * rows further down load as they come near. Without a photo of its own an event shows its activity's stand-in, marked as
  * such, as on the event page.
  */
-function Cover({ event, locale, text }: { event: EventCard; locale: Locale; text: EventCardText }) {
+function Cover({
+  event,
+  locale,
+  text,
+  past,
+  saveable,
+}: {
+  event: EventCard;
+  locale: Locale;
+  text: EventCardText;
+  past: boolean;
+  saveable: boolean;
+}) {
   const standIn = event.coverImageUrl ? null : defaultCover(event.activityType);
-  const image = "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105";
+  // Only the picture turns grey: the date leaf and the bookmark keep their colours.
+  const image = cn("h-full w-full object-cover transition-transform duration-500 group-hover:scale-105", past && "grayscale");
 
   return (
     <div className="relative w-24 shrink-0 self-stretch overflow-hidden bg-muted sm:w-36 tiles:aspect-video tiles:w-full tiles:self-auto">
@@ -199,16 +236,20 @@ function Cover({ event, locale, text }: { event: EventCard; locale: Locale; text
           </span>
         </>
       ) : (
-        <LogoMark className="absolute -right-2 -bottom-4 h-24 w-24 bg-primary/15 tiles:h-32 tiles:w-32" />
+        <LogoMark
+          className={cn("absolute -right-2 -bottom-4 h-24 w-24 tiles:h-32 tiles:w-32", past ? "bg-foreground/15" : "bg-primary/15")}
+        />
       )}
       <DateLeaf iso={event.startsAt} locale={locale} className="absolute top-1.5 left-1.5 tiles:top-2.5 tiles:left-2.5" />
-      <SaveButton
-        slug={event.slug}
-        locale={locale}
-        labels={{ save: text.save, unsave: text.unsave }}
-        variant="icon"
-        className="absolute top-1.5 right-1.5 tiles:top-2.5 tiles:right-2.5"
-      />
+      {saveable && (
+        <SaveButton
+          slug={event.slug}
+          locale={locale}
+          labels={{ save: text.save, unsave: text.unsave }}
+          variant="icon"
+          className="absolute top-1.5 right-1.5 tiles:top-2.5 tiles:right-2.5"
+        />
+      )}
     </div>
   );
 }

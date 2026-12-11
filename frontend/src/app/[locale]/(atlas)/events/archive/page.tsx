@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { EventListItem, eventCardText } from "@/components/event-list-item";
+import { eventCardText } from "@/components/event-list-item";
 import { EventsPanel } from "@/components/events-panel";
+import { FeedList } from "@/components/feed-list";
 import { FeedPageLink } from "@/components/feed-pagination";
 import { getDictionary } from "@/lib/dictionaries";
 import { getArchive } from "@/lib/events-api";
+import { filterToParams, isEmptyFilter, parseFilter } from "@/lib/feed-filter";
 import { parseFeedPage } from "@/lib/feed-page";
+import { searchWords } from "@/lib/highlight";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
@@ -32,55 +35,55 @@ export const instant = false;
 
 /**
  * Published events that are over, the most recent first (owner's call,
- * 2026-12-11). A page per address, with plain links to the next and the
- * previous one, like the feed without its script.
+ * 2026-12-11), in black and white. The feed's page in every other way: the same
+ * filters, and the list grows while scrolling, with ?page= for crawlers.
  */
 export default async function ArchivePage({ params, searchParams }: PageProps<"/[locale]/events/archive">) {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
   }
-  const page = parseFeedPage((await searchParams).page);
+  const query = await searchParams;
+  const page = parseFeedPage(query.page);
   if (page === null) {
     notFound();
   }
-  const archive = await getArchive(locale, page);
+  const filter = parseFilter(query);
+  const archive = await getArchive(locale, page, filter);
   if (page > 1 && archive.items.length === 0) {
     notFound();
   }
   const t = getDictionary(locale);
-  const text = eventCardText(t);
+  const filterQuery = filterToParams(filter);
 
   return (
-      <main className="relative isolate flex flex-1 flex-col">
-        <EventsPanel current="archive" locale={locale} t={t} title={t.archive.title}>
-        {archive.items.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">{t.archive.empty}</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {archive.items.map((event, index) => (
-              <EventListItem key={event.slug} event={event} locale={locale} text={text} index={index} />
-            ))}
-          </ul>
+    <main className="relative isolate flex flex-1 flex-col">
+      <EventsPanel current="archive" locale={locale} t={t} title={t.archive.title} action={routes.archive(locale)} filter={filter}>
+        {page > 1 && (
+          <FeedPageLink href={routes.archive(locale, page - 1, filterQuery)} rel="prev" className="self-start">
+            {t.archive.previous}
+          </FeedPageLink>
         )}
 
-        {(page > 1 || archive.hasNext) && (
-          <div className="flex items-center justify-between gap-3">
-            {page > 1 ? (
-              <FeedPageLink href={routes.archive(locale, page - 1)} rel="prev">
-                {t.archive.previous}
-              </FeedPageLink>
-            ) : (
-              <span />
-            )}
-            {archive.hasNext && (
-              <FeedPageLink href={routes.archive(locale, page + 1)} rel="next">
-                {t.archive.next}
-              </FeedPageLink>
-            )}
-          </div>
+        {archive.items.length === 0 ? (
+          <p className="py-16 text-center text-sm text-muted-foreground">
+            {isEmptyFilter(filter) ? t.archive.empty : t.feed.filteredEmpty}
+          </p>
+        ) : (
+          <FeedList
+            key={page}
+            list="archive"
+            locale={locale}
+            initialItems={archive.items}
+            page={page}
+            hasNext={archive.hasNext}
+            query={filterQuery.toString()}
+            words={searchWords(filter.q)}
+            text={eventCardText(t)}
+            t={{ next: t.archive.next, loading: t.feed.loading, loadFailed: t.feed.loadFailed, retry: t.feed.retry }}
+          />
         )}
-        </EventsPanel>
-      </main>
+      </EventsPanel>
+    </main>
   );
 }

@@ -1,7 +1,7 @@
 import type { FeedChunk } from "@/components/feed-list";
-import { getFeed } from "@/lib/events-api";
+import { getArchive, getFeed } from "@/lib/events-api";
 import { paramsOf, parseFilter } from "@/lib/feed-filter";
-import { parseFeedPage } from "@/lib/feed-page";
+import { FEED_SOURCES, parseFeedPage } from "@/lib/feed-page";
 import { isLocale } from "@/lib/locales";
 
 /**
@@ -21,7 +21,12 @@ export async function GET(request: Request): Promise<Response> {
     return Response.json({ error: "expected locale and a page from 2 on" }, { status: 400 });
   }
 
-  const feed = await getFeed(locale, page, parseFilter(paramsOf(query)));
+  const list = query.get("list") ?? "feed";
+  if (!(FEED_SOURCES as readonly string[]).includes(list)) {
+    return Response.json({ error: "list must be feed or archive" }, { status: 400 });
+  }
+  const filter = parseFilter(paramsOf(query));
+  const feed = list === "archive" ? await getArchive(locale, page, filter) : await getFeed(locale, page, filter);
   if (feed.items.length === 0) {
     return Response.json({ error: "past the end of the feed" }, { status: 404 });
   }

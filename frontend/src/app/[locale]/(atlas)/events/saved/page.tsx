@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { EventListItem, eventCardText } from "@/components/event-list-item";
+import { eventCardText } from "@/components/event-list-item";
+import { EventSections } from "@/components/event-sections";
 import { EventsPanel } from "@/components/events-panel";
 import { Notice } from "@/components/own/notice";
 import { getDictionary } from "@/lib/dictionaries";
+import { isEmptyFilter, parseFilter } from "@/lib/feed-filter";
+import { searchWords } from "@/lib/highlight";
 import { isLocale } from "@/lib/locales";
 import { requestTime } from "@/lib/request-time";
 import { routes } from "@/lib/routes";
@@ -21,59 +24,34 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/events/s
 
 export const instant = false;
 
-/**
- * The events one saved (owner's call, 2026-12-11): what is ahead, soonest
- * first, and below it, folded, what is over, the most recent first.
- */
-export default async function SavedPage({ params }: PageProps<"/[locale]/events/saved">) {
+/** The events one saved (owner's call, 2026-12-11), with every tab's filters and order. */
+export default async function SavedPage({ params, searchParams }: PageProps<"/[locale]/events/saved">) {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
   }
   const t = getDictionary(locale);
+  const filter = parseFilter(await searchParams);
   const session = await requireSignedIn(locale, routes.saved(locale));
-  const events = session ? await listSaved(session.jwt, locale) : null;
+  const events = session ? await listSaved(session.jwt, locale, filter) : null;
   const now = await requestTime();
-  const isOver = (event: { startsAt: string; endsAt: string | null }) => Date.parse(event.endsAt ?? event.startsAt) < now;
-  const ahead = (events ?? []).filter((event) => !isOver(event));
-  const past = (events ?? []).filter(isOver).reverse();
-  const text = eventCardText(t);
 
   return (
     <main className="relative isolate flex flex-1 flex-col">
-      <EventsPanel current="saved" locale={locale} t={t} title={t.saved.title}>
-      {events === null ? (
-        <Notice text={t.auth.unavailable} tone="alert" />
-      ) : events.length === 0 ? (
-        <p className="py-16 text-center text-sm text-muted-foreground">{t.saved.empty}</p>
-      ) : (
-        <>
-          {ahead.length > 0 && (
-            <section className="flex flex-col gap-3">
-              <h2 className="text-sm font-medium text-muted-foreground">
-                {t.saved.upcoming} ({ahead.length})
-              </h2>
-              <ul className="flex flex-col gap-3">
-                {ahead.map((event, index) => (
-                  <EventListItem key={event.slug} event={event} locale={locale} text={text} index={index} />
-                ))}
-              </ul>
-            </section>
-          )}
-          {past.length > 0 && (
-            <details className="flex flex-col gap-3" open={ahead.length === 0}>
-              <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-medium text-muted-foreground [&::-webkit-details-marker]:hidden">
-                {t.saved.past} ({past.length})
-              </summary>
-              <ul className="flex flex-col gap-3">
-                {past.map((event, index) => (
-                  <EventListItem key={event.slug} event={event} locale={locale} text={text} index={index} />
-                ))}
-              </ul>
-            </details>
-          )}
-        </>
-      )}
+      <EventsPanel current="saved" locale={locale} t={t} title={t.saved.title} action={routes.saved(locale)} filter={filter}>
+        {events === null ? (
+          <Notice text={t.auth.unavailable} tone="alert" />
+        ) : (
+          <EventSections
+            items={events.map((event) => ({ event }))}
+            now={now}
+            locale={locale}
+            text={eventCardText(t)}
+            words={searchWords(filter.q)}
+            pastLabel={t.saved.past}
+            empty={isEmptyFilter(filter) ? t.saved.empty : t.feed.filteredEmpty}
+          />
+        )}
       </EventsPanel>
     </main>
   );

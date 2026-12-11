@@ -215,7 +215,6 @@ export const en: Dictionary = {
   saved: {
     title: "Saved events",
     empty: "Nothing saved yet. Tap the bookmark on any event.",
-    upcoming: "Upcoming",
     past: "Over",
     save: "Save",
     unsave: "Saved",
@@ -291,13 +290,6 @@ export const en: Dictionary = {
   },
   own: {
     myEventsTitle: "My events",
-    sectionMine: "By me",
-    sectionGroupEvents: "From my groups",
-    groupEventsEmpty: "Nothing coming up in your groups right now.",
-    sectionLeading: "Groups I run",
-    sectionMember: "Groups I belong to",
-    groupsEmpty: "You are not in any group yet.",
-    findGroups: "Discover groups",
     empty: "You have no events of your own yet.",
     statusDRAFT: "Draft",
     statusPUBLISHED: "Published",

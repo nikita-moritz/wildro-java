@@ -7,6 +7,8 @@ import { EventListItem, type EventCardText } from "@/components/event-list-item"
 import { FeedPageLink } from "@/components/feed-pagination";
 import { Button } from "@/components/ui/button";
 import type { EventCard } from "@/lib/events-api";
+import type { FeedSource } from "@/lib/feed-page";
+import { FEED_LIST_CLASS } from "@/lib/feed-view";
 import { FEED_UPDATE } from "@/lib/list-transition";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
@@ -49,6 +51,7 @@ type Status = "idle" | "loading" | "failed";
  * component by page only.
  */
 export function FeedList({
+  list = "feed",
   locale,
   initialItems,
   page,
@@ -58,6 +61,8 @@ export function FeedList({
   text,
   t,
 }: {
+  /** The upcoming events, or the archive's, which are over and show so (EventListItem, past). */
+  list?: FeedSource;
   locale: Locale;
   initialItems: EventCard[];
   /** The page the server rendered; the next one loaded is the one after it. */
@@ -99,6 +104,7 @@ export function FeedList({
       const params = new URLSearchParams(query);
       params.set("locale", locale);
       params.set("page", String(next));
+      params.set("list", list);
       const response = await fetch(`/api/feed?${params}`);
       if (response.status >= 400 && response.status < 500) {
         // Past the end (the list shrank while it was open) or past the deepest page: nothing more.
@@ -127,7 +133,7 @@ export function FeedList({
     } finally {
       inFlight.current = false;
     }
-  }, [locale, next, query]);
+  }, [list, locale, next, query]);
 
   // Re-armed after every page: if the sentinel is still near the screen, the next one follows at once.
   useEffect(() => {
@@ -156,7 +162,7 @@ export function FeedList({
       <ul
         data-feed
         aria-busy={status === "loading"}
-        className="flex flex-col gap-3 tiles:grid tiles:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]"
+        className={FEED_LIST_CLASS}
       >
         {pages.map((items) =>
           items.map((event, index) => (
@@ -169,14 +175,14 @@ export function FeedList({
               update={{ [FEED_UPDATE]: "feed-move", default: "none" }}
               exit={{ [FEED_UPDATE]: "feed-out", default: "none" }}
             >
-              <EventListItem event={event} locale={locale} text={text} index={index} words={words} />
+              <EventListItem event={event} locale={locale} text={text} index={index} words={words} past={list === "archive"} />
             </ViewTransition>
           )),
         )}
       </ul>
 
       {next !== null && !enhanced && (
-        <FeedPageLink href={routes.feed(locale, next, new URLSearchParams(query))} rel="next" className="self-end scripted:hidden">
+        <FeedPageLink href={routes[list](locale, next, new URLSearchParams(query))} rel="next" className="self-end scripted:hidden">
           {t.next}
         </FeedPageLink>
       )}

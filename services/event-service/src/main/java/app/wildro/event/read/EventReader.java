@@ -19,7 +19,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The public read path: the feed, the map and the page of one event.
@@ -85,11 +88,12 @@ public class EventReader {
 	 * 2026-12-11): the archive. Cancelled ones stay out, as from the feed.
 	 */
 	@Transactional(readOnly = true)
-	public FeedPage archive(String locale, int page, int size) {
+	public FeedPage archive(String locale, int page, int size, FeedFilter filter) {
 		Instant now = this.clock.instant();
-		Specification<Event> spec = (root, query, cb) -> cb.and(
+		Specification<Event> passed = (root, query, cb) -> cb.and(
 				cb.equal(root.get("status"), EventStatus.PUBLISHED),
 				cb.lessThanOrEqualTo(root.get("passesAt"), now));
+		Specification<Event> spec = passed.and(EventSpecifications.matching(filter));
 		Slice<IdView> ids = this.events.findBy(spec,
 				query -> query.as(IdView.class).slice(PageRequest.of(page, size, ARCHIVE_ORDER)));
 		List<Long> idList = ids.getContent().stream().map(IdView::getId).toList();
@@ -98,10 +102,63 @@ public class EventReader {
 		return new FeedPage(cards, page, size, ids.hasNext());
 	}
 
-	/** Cards for ids already chosen elsewhere (someone's saved events), soonest first. */
+	/** Cards for ids already chosen elsewhere (someone's saved events) that pass the filter, soonest first. */
 	@Transactional(readOnly = true)
-	public List<EventCard> cards(List<Long> ids, String locale) {
-		return ids.isEmpty() ? List.of() : this.read.findCards(ids, locale);
+	public List<EventCard> cards(List<Long> ids, String locale, FeedFilter filter) {
+		if (ids.isEmpty()) {
+			return List.of();
+		}
+		Specification<Event> spec = EventSpecifications.matching(filter)
+				.and((root, query, cb) -> root.get("id").in(ids));
+		List<Long> kept = this.events.findBy(spec, query -> query.as(IdView.class).all())
+				.stream().map(IdView::getId).toList();
+		return kept.isEmpty() ? List.of() : this.read.findCards(kept, locale);
+	}
+
+	/**
+	 * One person's events (owner's call, 2026-12-11, the "mine" tab): what they
+	 * wrote or own in any state, drafts included, and what the given groups, theirs,
+	 * show the public. Soonest first, with each event's state, so a draft can say so.
+	 * The groups come from the caller, who read them from the person's memberships;
+	 * a wrong id shows nothing that is not public anyway.
+	 */
+	@Transactional(readOnly = true)
+	public List<MyEventCard> mine(String user, Set<Long> groups, String locale, FeedFilter filter) {
+		Specification<Event> theirs = (root, query, cb) -> {
+			var own = cb.or(cb.equal(root.get("authorUserId"), user), cb.equal(root.get("ownerUserId"), user));
+			if (groups.isEmpty()) {
+				return own;
+			}
+			var ofGroups = cb.and(root.get("ownerCommunityId").in(groups),
+					root.get("status").in(EventStatus.PUBLISHED, EventStatus.CANCELLED));
+			return cb.or(own, ofGroups);
+		};
+		List<StatusView> rows = this.events.findBy(theirs.and(EventSpecifications.matching(filter)),
+				query -> query.as(StatusView.class).sortBy(FEED_ORDER).limit(MAX_MINE).all());
+		if (rows.isEmpty()) {
+			return List.of();
+		}
+		Map<String, EventStatus> status = rows.stream()
+			.collect(Collectors.toMap(StatusView::getSlug, StatusView::getStatus));
+		List<EventCard> cards = this.read.findCards(rows.stream().map(StatusView::getId).toList(), locale);
+		return cards.stream().map(card -> new MyEventCard(card, status.get(card.slug()))).toList();
+	}
+
+	/** One's own events as one list; more than a very busy organiser has. */
+	static final int MAX_MINE = 300;
+
+	/** An event of one's own list and its state: DRAFT, PUBLISHED, CANCELLED or SUSPENDED. */
+	public record MyEventCard(EventCard card, EventStatus status) {
+	}
+
+	interface StatusView {
+
+		Long getId();
+
+		String getSlug();
+
+		EventStatus getStatus();
+
 	}
 
 	@Transactional(readOnly = true)

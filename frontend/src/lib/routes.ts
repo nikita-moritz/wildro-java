@@ -30,8 +30,7 @@ export const routes = {
   // The events one bookmarked: personal, like one's own.
   saved: (locale: Locale) => `/${locale}/events/saved`,
   // Public: published events that are over, newest first.
-  archive: (locale: Locale, page = 1) => withQuery(`/${locale}/events/archive`, page),
-  /** A blank event, a copy of one's own (`from`), or one for a group one runs (`group`). */
+  archive: (locale: Locale, page = 1, query?: URLSearchParams) => withQuery(`/${locale}/events/archive`, page, query),  /** A blank event, a copy of one's own (`from`), or one for a group one runs (`group`). */
   newEvent: (locale: Locale, start: { from?: string; group?: string } = {}) => {
     const query = new URLSearchParams(Object.entries(start).filter(([, value]) => value) as [string, string][]).toString();
     return `/${locale}/account/events/new${query ? `?${query}` : ""}`;

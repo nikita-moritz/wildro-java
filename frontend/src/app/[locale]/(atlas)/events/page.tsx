@@ -3,18 +3,13 @@ import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 
 import { eventCardText } from "@/components/event-list-item";
-import { EventsPanel, NewEventButton } from "@/components/events-panel";
+import { EventsPanel } from "@/components/events-panel";
 import { FeedList } from "@/components/feed-list";
 import { FeedPageLink } from "@/components/feed-pagination";
-import { FeedViewToggle } from "@/components/feed-view-toggle";
-import { FiltersPanel } from "@/components/filters-panel";
-import { FeedQuickFilters } from "@/components/feed-quick-filters";
-import { SearchBox } from "@/components/search-box";
 import { getDictionary } from "@/lib/dictionaries";
 import { getFeed } from "@/lib/events-api";
 import { filterToParams, isEmptyFilter, parseFilter } from "@/lib/feed-filter";
 import { parseFeedPage } from "@/lib/feed-page";
-import { activeFilterCount, filtersText, quickFilterText } from "@/lib/filters-text";
 import { searchWords } from "@/lib/highlight";
 import { FEED_SCROLLER, FEED_UPDATE, LIST_TRANSITION } from "@/lib/list-transition";
 import { isLocale } from "@/lib/locales";
@@ -77,44 +72,14 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
           locale={locale}
           t={t}
           title={t.feed.title}
-          tiles
+          action={routes.feed(locale)}
+          filter={filter}
           scroller={(node) => (
             // Applying a filter, the moving cards stay inside this box (globals.css, feed-update).
             <ViewTransition name={FEED_SCROLLER} default="none" update={{ [FEED_UPDATE]: "feed-scroller", default: "none" }}>
               {node}
             </ViewTransition>
           )}
-          band={
-            <>
-              {/* Over the full-width tiles the box keeps a readable width; view and filters go to the right edge. */}
-              <div className="min-w-0 flex-1 tiles-chosen:max-w-2xl">
-                <SearchBox
-                  action={routes.feed(locale)}
-                  value={filter.q}
-                  others={filterToParams({ ...filter, q: null }).toString()}
-                  t={t.feed.search}
-                />
-              </div>
-              <div className="ml-auto flex shrink-0 items-center gap-2">
-                <NewEventButton locale={locale} label={t.feed.create} />
-                <FeedViewToggle t={t.feed.view} />
-                <FiltersPanel
-                  action={routes.feed(locale)}
-                  locale={locale}
-                  filter={filter}
-                  activeCount={activeFilterCount(filter)}
-                  t={filtersText(t)}
-                />
-              </div>
-              {/* The same three quick chips as on the map (owner's call, 2026-12-10), on a row of their own. */}
-              <FeedQuickFilters
-                action={routes.feed(locale)}
-                filterQuery={filterQuery.toString()}
-                t={quickFilterText(t)}
-                className="basis-full"
-              />
-            </>
-          }
         >
           {page > 1 && (
             <FeedPageLink href={routes.feed(locale, page - 1, filterQuery)} rel="prev" className="self-start">
