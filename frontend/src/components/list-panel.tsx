@@ -133,6 +133,7 @@ export function PillTabs({
             key={key}
             href={href}
             prefetch={personal ? false : undefined}
+            data-press
             aria-current={key === current ? "page" : undefined}
             className={cn(
               "flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors pointer-coarse:h-11",
@@ -172,6 +173,7 @@ export function Segmented({
           key={key}
           href={href}
           prefetch={personal ? false : undefined}
+          data-press
           aria-current={key === current ? "page" : undefined}
           className={cn(
             "flex h-9 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors pointer-coarse:h-10",
@@ -192,15 +194,10 @@ export function Segmented({
  */
 export function AddButton({ href, label }: { href: string; label: string }) {
   return (
-    <Button asChild className="group/new relative h-10 w-10 shrink-0 rounded-full p-0 pointer-coarse:h-11 pointer-coarse:w-11">
+    <Button asChild className="h-10 w-10 shrink-0 rounded-full p-0 pointer-coarse:h-11 pointer-coarse:w-11">
+      {/* The hint on hover is the label, shown by PressFeedback like every button's. */}
       <Link href={href} prefetch={false} aria-label={label}>
         <Plus className="h-5 w-5" aria-hidden />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 right-full mr-2 -translate-y-1/2 rounded-md bg-foreground px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-md transition-opacity group-hover/new:opacity-100 group-focus-visible/new:opacity-100"
-        >
-          {label}
-        </span>
       </Link>
     </Button>
   );

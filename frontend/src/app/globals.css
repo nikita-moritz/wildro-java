@@ -234,10 +234,27 @@
   animation: map-fade-in 0.3s ease both;
 }
 
+/* The press wave (components/press-feedback.tsx): a circle of the button's own
+   text colour that grows from the finger and fades. */
+@keyframes press-wave {
+  from { transform: scale(0); opacity: 0.3; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+.press-wave {
+  position: absolute;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: press-wave 0.55s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-up,
   .map-fade-in {
     animation: none;
+  }
+  .press-wave {
+    display: none;
   }
 }
 

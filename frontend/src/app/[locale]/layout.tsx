@@ -7,6 +7,7 @@ import "../globals.css";
 
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { InstallPrompt } from "@/components/install-prompt";
+import { PressFeedback } from "@/components/press-feedback";
 import { SiteHeader, SiteHeaderBar } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { getDictionary } from "@/lib/dictionaries";
@@ -99,6 +100,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         </ThemeProvider>
         <InstallPrompt t={t.install} icon={`${brand().icons}/icon-192.png`} />
         <AnalyticsTracker />
+        <PressFeedback />
       </body>
     </html>
   );
