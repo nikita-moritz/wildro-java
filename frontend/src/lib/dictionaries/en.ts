@@ -212,6 +212,23 @@ export const en: Dictionary = {
     dont: ["Stretch, rotate or recolour it","Gradients, shadows or outlines","On busy photos without a calm area behind"],
     symbolsLink: "All symbols and what they mean",
   },
+  eventsNav: { label: "Events", all: "All events", mine: "My events", saved: "Saved", archive: "Archive" },
+  saved: {
+    title: "Saved events",
+    lead: "Events you saved for later. Only you see this list.",
+    empty: "Nothing saved yet. Tap the bookmark on any event.",
+    upcoming: "Upcoming",
+    past: "Over",
+    save: "Save",
+    unsave: "Saved",
+  },
+  archive: {
+    title: "Archive",
+    lead: "Events that are over, the most recent first.",
+    empty: "No past events yet.",
+    previous: "More recent",
+    next: "Older",
+  },
   symbols: {
     title: "Symbols",
     lead: "What the signs on the map and on the event cards mean.",

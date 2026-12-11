@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.home,
     (locale) => routes.feed(locale),
     (locale) => routes.communities(locale),
+    (locale) => routes.archive(locale),
     routes.brand,
     routes.symbols,
     ...events.map((slug) => (locale: Locale) => routes.event(locale, slug)),

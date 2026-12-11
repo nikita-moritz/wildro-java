@@ -41,6 +41,9 @@ public class EventReader {
 	/** Soonest first; the id breaks ties so an event cannot move between pages. */
 	static final Sort FEED_ORDER = Sort.by("startsAt").ascending().and(Sort.by("id").ascending());
 
+	/** The archive's order, the feed's turned round: what passed last comes first. */
+	static final Sort ARCHIVE_ORDER = Sort.by("startsAt").descending().and(Sort.by("id").descending());
+
 	/** A viewport's worth of markers. More than this and the visitor is asked to zoom in. */
 	static final int MAX_POINTS = 300;
 
@@ -75,6 +78,30 @@ public class EventReader {
 		List<Long> idList = ids.getContent().stream().map(IdView::getId).toList();
 		List<EventCard> cards = idList.isEmpty() ? List.of() : this.read.findCards(idList, locale);
 		return new FeedPage(cards, page, size, ids.hasNext());
+	}
+
+	/**
+	 * Published events that have passed, the most recent first (owner's call,
+	 * 2026-12-11): the archive. Cancelled ones stay out, as from the feed.
+	 */
+	@Transactional(readOnly = true)
+	public FeedPage archive(String locale, int page, int size) {
+		Instant now = this.clock.instant();
+		Specification<Event> spec = (root, query, cb) -> cb.and(
+				cb.equal(root.get("status"), EventStatus.PUBLISHED),
+				cb.lessThanOrEqualTo(root.get("passesAt"), now));
+		Slice<IdView> ids = this.events.findBy(spec,
+				query -> query.as(IdView.class).slice(PageRequest.of(page, size, ARCHIVE_ORDER)));
+		List<Long> idList = ids.getContent().stream().map(IdView::getId).toList();
+		// The cards come soonest first; the archive is the exact reverse of that order.
+		List<EventCard> cards = idList.isEmpty() ? List.of() : this.read.findCards(idList, locale).reversed();
+		return new FeedPage(cards, page, size, ids.hasNext());
+	}
+
+	/** Cards for ids already chosen elsewhere (someone's saved events), soonest first. */
+	@Transactional(readOnly = true)
+	public List<EventCard> cards(List<Long> ids, String locale) {
+		return ids.isEmpty() ? List.of() : this.read.findCards(ids, locale);
 	}
 
 	@Transactional(readOnly = true)

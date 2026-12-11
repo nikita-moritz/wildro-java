@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 
 import { eventCardText } from "@/components/event-list-item";
+import { EventsNav } from "@/components/events-nav";
 import { FeedList } from "@/components/feed-list";
 import { FeedPageLink } from "@/components/feed-pagination";
 import { FeedViewToggle } from "@/components/feed-view-toggle";
@@ -104,6 +105,8 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             call, 2026-11-03: with see-through gaps the search box got lost in them.
           */}
           <div className="sticky top-16 z-40 -mx-4 flex flex-wrap items-center gap-2 bg-background px-4 py-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-16 before:bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-background after:to-transparent md:relative md:top-0 md:mx-0 md:shrink-0 md:bg-card md:pt-4 md:pb-3 md:before:hidden md:after:from-card">
+            {/* All, mine, saved, past (owner's call, 2026-12-11), a row of their own above the search. */}
+            <EventsNav current="all" locale={locale} t={t.eventsNav} className="basis-full pb-1" />
             {/* Over the full-width tiles the box keeps a readable width; view and filters go to the right edge. */}
             <div className="min-w-0 flex-1 tiles-chosen:max-w-2xl">
               <SearchBox

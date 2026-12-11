@@ -212,6 +212,23 @@ export const de: Dictionary = {
     dont: ["Verzerren, drehen oder umfärben","Verläufe, Schatten oder Konturen","Auf unruhige Fotos ohne ruhige Fläche dahinter"],
     symbolsLink: "Alle Symbole und was sie bedeuten",
   },
+  eventsNav: { label: "Events", all: "Alle Events", mine: "Meine Events", saved: "Gemerkt", archive: "Archiv" },
+  saved: {
+    title: "Gemerkte Events",
+    lead: "Events, die du dir für später gemerkt hast. Diese Liste siehst nur du.",
+    empty: "Noch nichts gemerkt. Tippe bei einem Event auf das Lesezeichen.",
+    upcoming: "Kommende",
+    past: "Vorbei",
+    save: "Merken",
+    unsave: "Gemerkt",
+  },
+  archive: {
+    title: "Archiv",
+    lead: "Events, die schon vorbei sind, die jüngsten zuerst.",
+    empty: "Noch keine vergangenen Events.",
+    previous: "Neuere",
+    next: "Ältere",
+  },
   symbols: {
     title: "Symbole",
     lead: "Was die Zeichen auf der Karte und in den Event-Karten bedeuten.",

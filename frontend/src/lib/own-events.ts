@@ -89,7 +89,7 @@ export function errorCode(value: unknown): ErrorCode {
 }
 
 export async function callEventService(
-  method: "GET" | "POST" | "PUT",
+  method: "GET" | "POST" | "PUT" | "DELETE",
   path: string,
   jwt: string | null,
   body?: unknown,

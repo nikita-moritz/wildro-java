@@ -19,6 +19,7 @@ import { BackLink } from "@/components/back-link";
 import { PriceBadge } from "@/components/price-badge";
 import { EventLinks } from "@/components/event-links";
 import { ReportForm } from "@/components/report-form";
+import { SaveButton } from "@/components/save-button";
 import { ShareBar } from "@/components/share/share-bar";
 import { EditIsland } from "@/components/own/edit-island";
 import { EventListItem, eventCardText } from "@/components/event-list-item";
@@ -191,6 +192,7 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
               t={t.share}
             />
           )}
+          <SaveButton slug={event.slug} locale={locale} labels={{ save: t.saved.save, unsave: t.saved.unsave }} variant="pill" />
           {own && <EditIsland slug={event.slug} href={routes.editEvent(locale, event.slug)} label={t.own.edit} />}
           </div>
 

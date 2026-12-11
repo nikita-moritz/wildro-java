@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { BackLink } from "@/components/back-link";
 import { CommunityLogo } from "@/components/community/community-logo";
 import { EventListItem, eventCardText } from "@/components/event-list-item";
+import { EventsNav } from "@/components/events-nav";
 import { Notice } from "@/components/own/notice";
 import { OwnEventSections } from "@/components/own/own-event-sections";
 import { Button } from "@/components/ui/button";
@@ -58,7 +58,7 @@ export default async function MyEventsPage({ params }: PageProps<"/[locale]/acco
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-10">
-      <BackLink href={routes.account(locale)} label={t.own.back} />
+      <EventsNav current="mine" locale={locale} t={t.eventsNav} />
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{t.own.myEventsTitle}</h1>

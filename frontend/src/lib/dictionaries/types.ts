@@ -209,6 +209,21 @@ export interface Dictionary {
     /** The link to the symbols page. */
     symbolsLink: string;
   };
+  /** The tabs over the events (owner's call, 2026-12-11): all, one's own, saved, past. */
+  eventsNav: { label: string; all: string; mine: string; saved: string; archive: string };
+  /** Saved events: the bookmark on a card and the event page, and the list of them. */
+  saved: {
+    title: string;
+    lead: string;
+    empty: string;
+    upcoming: string;
+    past: string;
+    /** The bookmark's label while the event is not saved, and once it is. */
+    save: string;
+    unsave: string;
+  };
+  /** Events that are over, the most recent first. */
+  archive: { title: string; lead: string; empty: string; previous: string; next: string };
   /** The symbols page (/brand/symbols): what every sign on the map and the cards means. */
   symbols: {
     title: string;

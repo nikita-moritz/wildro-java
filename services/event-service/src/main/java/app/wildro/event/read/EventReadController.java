@@ -110,6 +110,20 @@ class EventReadController {
 				filter(types, difficulties, from, to, minKm, maxKm, null, null, null, price, q, communities));
 	}
 
+	/** Published events that have passed, the most recent first: the archive. */
+	@GetMapping("/archive")
+	FeedPage archive(@RequestParam String locale, @RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "12") int size) {
+		requireLocale(locale);
+		if (page < 0 || page > MAX_PAGE) {
+			throw badRequest("page must be between 0 and " + MAX_PAGE);
+		}
+		if (size < 1 || size > MAX_SIZE) {
+			throw badRequest("size must be between 1 and " + MAX_SIZE);
+		}
+		return this.reader.archive(locale, page, size);
+	}
+
 	/** A community's upcoming events, for its page. */
 	@GetMapping("/community/{communityId}")
 	List<EventCard> ofCommunity(@PathVariable long communityId, @RequestParam String locale) {

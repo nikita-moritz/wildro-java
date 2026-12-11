@@ -169,6 +169,27 @@ export async function getFeed(locale: Locale, page: number, filter: FeedFilter =
 }
 
 /** One event, or null when there is none to show (unknown, or a draft). */
+/**
+ * Published events that have passed, the most recent first: the archive
+ * (owner's call, 2026-12-11). Cached with the feed, which every write drops.
+ */
+export async function getArchive(locale: Locale, page: number): Promise<FeedPage> {
+  "use cache";
+  cacheTag(TAGS.feed);
+  cacheLife("hours");
+
+  const url = new URL("/v1/events/archive", eventServiceUrl());
+  url.searchParams.set("locale", locale);
+  url.searchParams.set("page", String(page - 1));
+  url.searchParams.set("size", String(FEED_PAGE_SIZE));
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`event service answered ${response.status} for the archive`);
+  }
+  return feedPageSchema.parse(await response.json());
+}
+
 export async function getEvent(slug: string, locale: Locale): Promise<EventPage | null> {
   "use cache";
   cacheTag(TAGS.event(slug));

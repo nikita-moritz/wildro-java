@@ -6,6 +6,7 @@ import { DateLeaf } from "@/components/date-leaf";
 import { Highlighted } from "@/components/highlighted";
 import { LogoMark } from "@/components/logo-mark";
 import { PriceBadge } from "@/components/price-badge";
+import { SaveButton } from "@/components/save-button";
 import { CoverThumb } from "@/components/cover-thumb";
 import { TestBadge } from "@/components/test-badge";
 import { defaultCover } from "@/lib/covers";
@@ -39,6 +40,9 @@ export interface EventCardText {
   testHint: string;
   /** Joins a start and an end time: "11:00 bis 15:30". */
   until: string;
+  /** The bookmark's label, before and after saving. */
+  save: string;
+  unsave: string;
 }
 
 export function eventCardText(t: Dictionary): EventCardText {
@@ -55,6 +59,8 @@ export function eventCardText(t: Dictionary): EventCardText {
     testBadge: t.testEntry.badge,
     testHint: t.testEntry.event,
     until: t.event.until,
+    save: t.saved.save,
+    unsave: t.saved.unsave,
   };
 }
 
@@ -196,6 +202,13 @@ function Cover({ event, locale, text }: { event: EventCard; locale: Locale; text
         <LogoMark className="absolute -right-2 -bottom-4 h-24 w-24 bg-primary/15 tiles:h-32 tiles:w-32" />
       )}
       <DateLeaf iso={event.startsAt} locale={locale} className="absolute top-1.5 left-1.5 tiles:top-2.5 tiles:left-2.5" />
+      <SaveButton
+        slug={event.slug}
+        locale={locale}
+        labels={{ save: text.save, unsave: text.unsave }}
+        variant="icon"
+        className="absolute top-1.5 right-1.5 tiles:top-2.5 tiles:right-2.5"
+      />
     </div>
   );
 }

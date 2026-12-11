@@ -25,6 +25,10 @@ export const routes = {
   signIn: (locale: Locale, next?: string) => `/${locale}/sign-in${next ? `?next=${encodeURIComponent(next)}` : ""}`,
   account: (locale: Locale) => `/${locale}/account`,
   myEvents: (locale: Locale) => `/${locale}/account/events`,
+  // The events one bookmarked (owner's call, 2026-12-11): personal, like the rest of /account.
+  saved: (locale: Locale) => `/${locale}/account/saved`,
+  // Public: published events that are over, newest first. Not under /events/, which stage two keeps for cities.
+  archive: (locale: Locale, page = 1) => withQuery(`/${locale}/archive`, page),
   /** A blank event, a copy of one's own (`from`), or one for a group one runs (`group`). */
   newEvent: (locale: Locale, start: { from?: string; group?: string } = {}) => {
     const query = new URLSearchParams(Object.entries(start).filter(([, value]) => value) as [string, string][]).toString();
