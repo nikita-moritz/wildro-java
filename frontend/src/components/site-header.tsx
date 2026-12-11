@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, Check, List, Map as MapIcon, Menu, Monitor, Moon, Sun, UserRound, Users, X } from "lucide-react";
+import { Check,List, Map as MapIcon, Menu, Monitor, Moon, Sun, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -74,8 +74,10 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
   // its own part of the site only, never for an address that merely contains its word.
   const [, , section = "", sub = ""] = pathname.split("/");
   const onMap = section === "map";
-  // The saved events are personal too, so they light "my events"; the archive lights "events".
-  const onMyEvents = section === "account" && (sub === "events" || sub === "saved");
+  // One's own and the saved events are tabs of the events (components/events-nav.tsx), as is the archive;
+  // the header has no item of their own (owner's call, 2026-12-11), so they light "events".
+  const onEvents =
+    section === "events" || section === "event" || section === "archive" || (section === "account" && (sub === "events" || sub === "saved"));
   // "/de" only; an unknown path (the fallback before it is read) lights nothing.
   const onHome = pathname !== "" && section === "";
 
@@ -83,20 +85,8 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
   // brings the page in from the left, further right from the right (owner's call,
   // 2026-12-10). Between the map and the events list the list island grows instead.
   // The account (with sign-in and moderation) is the last island on the right.
-  const accountActive = (section === "account" && !onMyEvents) || section === "sign-in" || section === "moderation";
-  const here = onHome
-    ? 0
-    : onMap
-      ? 1
-      : section === "events"
-        ? 2
-        : section === "communities"
-          ? 3
-          : onMyEvents
-            ? 4
-            : accountActive
-              ? 5
-              : -1;
+  const accountActive = (section === "account" && !onEvents) || section === "sign-in" || section === "moderation";
+  const here = onHome ? 0 : onMap ? 1 : onEvents ? 2 : section === "communities" ? 3 : accountActive ? 4 : -1;
   const slide = (to: number): string[] => {
     if ((here === 1 && to === 2) || (here === 2 && to === 1)) {
       return ["list-grow"];
@@ -110,7 +100,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
 
   const links = [
     { href: routes.map(locale), label: t.nav.map, icon: MapIcon, active: onMap, types: slide(1) },
-    { href: routes.feed(locale), label: t.nav.events, icon: List, active: section === "events" || section === "event" || section === "archive", types: slide(2) },
+    { href: routes.feed(locale), label: t.nav.events, icon: List, active: onEvents, types: slide(2) },
     {
       href: routes.communities(locale),
       label: t.nav.communities,
@@ -118,14 +108,12 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
       active: section === "communities" || section === "community",
       types: slide(3),
     },
-    // Personal: never prefetched, the page behind it reads the session; a guest signs in first.
-    { href: routes.myEvents(locale), label: t.nav.myEvents, icon: CalendarCheck, active: onMyEvents, personal: true, types: slide(4) },
   ];
 
   const accountLink = (
     <Link
       href={routes.account(locale)}
-      transitionTypes={slide(5)}
+      transitionTypes={slide(4)}
       aria-label={t.nav.account}
       title={t.nav.account}
       aria-current={accountActive ? "page" : undefined}
@@ -182,12 +170,11 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
           </Link>
 
           <nav className="hidden items-center gap-1.5 lg:flex">
-            {links.map(({ href, label, icon: Icon, active, personal, types }) => (
+            {links.map(({ href, label, icon: Icon, active, types }) => (
               <Link
                 key={href}
                 href={href}
                 transitionTypes={types}
-                prefetch={personal ? false : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   PILL,
@@ -225,12 +212,11 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
       {open && (
         // Over the page, not in its flow: opening the menu must not push the map or the list down.
         <div className="pointer-events-auto absolute inset-x-3 top-full flex flex-col gap-2 rounded-2xl border bg-card/95 p-3 shadow-xl backdrop-blur lg:hidden">
-          {links.map(({ href, label, icon: Icon, active, personal, types }) => (
+          {links.map(({ href, label, icon: Icon, active, types }) => (
             <Link
               key={href}
               href={href}
               transitionTypes={types}
-              prefetch={personal ? false : undefined}
               onClick={close}
               aria-current={active ? "page" : undefined}
               className={cn(
@@ -243,7 +229,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
           ))}
           <Link
             href={routes.account(locale)}
-            transitionTypes={slide(5)}
+            transitionTypes={slide(4)}
             prefetch={false}
             onClick={close}
             aria-current={accountActive ? "page" : undefined}
