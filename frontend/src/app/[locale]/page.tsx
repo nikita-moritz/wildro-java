@@ -14,6 +14,7 @@ import { getFeed } from "@/lib/events-api";
 import { isLocale, type Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
+import { tip } from "@/lib/tip";
 
 /**
  * The landing page: find an event (hero, "coming up next", "how it works"), then
@@ -67,13 +68,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">{l.subtitle}</p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" className="h-12 gap-2 px-6 text-base">
+              <Button asChild size="lg" className="h-12 gap-2 px-6 text-base" {...tip("homeFind")}>
                 <Link href={routes.map(locale)}>
                   {l.primaryCta}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 gap-2 px-6 text-base">
+              <Button asChild size="lg" variant="outline" className="h-12 gap-2 px-6 text-base" {...tip("eventsCreate")}>
                 <Link href={routes.newEvent(locale)}>
                   <CalendarPlus className="h-4 w-4" />
                   {l.secondaryCta}
@@ -151,10 +152,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             })}
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild className="h-11 px-5">
+            <Button asChild className="h-11 px-5" {...tip("eventsCreate")}>
               <Link href={routes.newEvent(locale)}>{l.secondaryCta}</Link>
             </Button>
-            <Button asChild variant="outline" className="h-11 px-5">
+            <Button asChild variant="outline" className="h-11 px-5" {...tip("groupsCreate")}>
               <Link href={routes.newCommunity(locale)}>{l.organiseGroup}</Link>
             </Button>
           </div>

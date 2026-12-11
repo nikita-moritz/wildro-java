@@ -13,6 +13,7 @@ import { elvixClientId } from "@/lib/env";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { currentSession } from "@/lib/session";
+import { tip } from "@/lib/tip";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account">): Promise<Metadata> {
   const { locale } = await params;
@@ -99,7 +100,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
                 autoComplete="nickname"
                 className="h-11 flex-1 rounded-lg border bg-background px-3 text-base"
               />
-              <Button type="submit" className="h-11">
+              <Button type="submit" className="h-11" {...tip("saveName")}>
                 {t.save}
               </Button>
             </div>
@@ -126,14 +127,14 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
             <h2 className="font-semibold">{own.myEventsTitle}</h2>
             <div className="flex gap-2">
               {moderates(me.roles) && (
-                <Button asChild variant="outline" size="sm">
+                <Button asChild variant="outline" size="sm" {...tip("moderation")}>
                   <Link href={routes.moderation(locale)}>{own.moderationLink}</Link>
                 </Button>
               )}
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" {...tip("groupsMine")}>
                 <Link href={routes.myCommunities(locale)}>{dictionary.community.myTitle}</Link>
               </Button>
-              <Button asChild size="sm">
+              <Button asChild size="sm" {...tip("eventsMine")}>
                 <Link href={routes.myEvents(locale)}>{own.myEventsTitle}</Link>
               </Button>
             </div>
@@ -161,7 +162,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<"/
                       {own.termsRead}
                     </Link>
                   </span>
-                  <Button type="submit" className="h-11 self-start">
+                  <Button type="submit" className="h-11 self-start" {...tip("termsAccept")}>
                     {own.termsAccept}
                   </Button>
                 </form>

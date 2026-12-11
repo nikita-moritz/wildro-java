@@ -32,6 +32,7 @@ import type { Locale } from "@/lib/locales";
 import { QuickFilters, type QuickFilterText } from "@/components/quick-filters";
 import { PriceBadge } from "@/components/price-badge";
 import { LIST_TRANSITION } from "@/lib/list-transition";
+import { tip } from "@/lib/tip";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
 
@@ -710,6 +711,7 @@ export default function EventMap({
           type="button"
           onClick={() => setListOpen((open) => !open)}
           aria-expanded={listOpen}
+          {...tip("mapList")}
           className="flex shrink-0 items-center justify-between px-5 py-4 text-left md:pointer-events-none"
         >
           <span aria-live="polite" className="text-base font-semibold">

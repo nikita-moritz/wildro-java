@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { tip } from "@/lib/tip";
 
 /**
  * Nothing of Mapbox loads until the visitor asks for the map. Opening it sends
@@ -78,7 +79,9 @@ export function MapConsent({
         <h2 className="text-lg font-semibold">{t.title}</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">{t.body}</p>
         <div className="mt-1 flex flex-wrap items-center gap-4">
-          <Button size="touch" onClick={grant}>{t.button}</Button>
+          <Button size="touch" onClick={grant} {...tip("mapConsent")}>
+            {t.button}
+          </Button>
           <Link href={privacyHref} className="flex min-h-11 items-center text-sm text-muted-foreground underline-offset-2 hover:underline">
             {t.privacyLink}
           </Link>
@@ -106,7 +109,7 @@ export function MapConsentWithdraw({ label, done }: { label: string; done: strin
       {done}
     </p>
   ) : (
-    <Button variant="outline" size="sm" onClick={withdraw} className="self-start">
+    <Button variant="outline" size="sm" onClick={withdraw} className="self-start" {...tip("mapWithdraw")}>
       {label}
     </Button>
   );

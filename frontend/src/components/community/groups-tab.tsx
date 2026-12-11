@@ -84,10 +84,10 @@ export function GroupsTab({
             <PillTabs
               label={n.label}
               current={tab}
-              end={<AddButton href={routes.newCommunity(locale)} label={n.create} />}
+              end={<AddButton href={routes.newCommunity(locale)} label={n.create} tip="groupsCreate" />}
               tabs={[
-                { key: "all", href: tabHref(locale, "all"), label: n.all, icon: UsersRound, personal: false },
-                { key: "mine", href: tabHref(locale, "mine"), label: n.mine, icon: UserRound, personal: true },
+                { key: "all", href: tabHref(locale, "all"), label: n.all, icon: UsersRound, personal: false, tip: "groupsAll" },
+                { key: "mine", href: tabHref(locale, "mine"), label: n.mine, icon: UserRound, personal: true, tip: "groupsMine" },
               ]}
             />
             <ListToolbar
@@ -109,9 +109,9 @@ export function GroupsTab({
                       current={filter.role ?? "all"}
                       personal
                       items={[
-                        { key: "all", href: withParam("role", null), label: n.roleAll },
-                        { key: "lead", href: withParam("role", "lead"), label: n.roleLead },
-                        { key: "member", href: withParam("role", "member"), label: n.roleMember },
+                        { key: "all", href: withParam("role", null), label: n.roleAll, tip: "groupsRoleAll" },
+                        { key: "lead", href: withParam("role", "lead"), label: n.roleLead, tip: "groupsRoleLead" },
+                        { key: "member", href: withParam("role", "member"), label: n.roleMember, tip: "groupsRoleMember" },
                       ]}
                     />
                   )}
@@ -120,9 +120,9 @@ export function GroupsTab({
                     current={filter.sort}
                     personal={tab === "mine"}
                     items={[
-                      { key: "members", href: withParam("sort", null), label: n.sortMembers },
-                      { key: "new", href: withParam("sort", "new"), label: n.sortNew },
-                      { key: "name", href: withParam("sort", "name"), label: n.sortName },
+                      { key: "members", href: withParam("sort", null), label: n.sortMembers, tip: "groupsSortMembers" },
+                      { key: "new", href: withParam("sort", "new"), label: n.sortNew, tip: "groupsSortNew" },
+                      { key: "name", href: withParam("sort", "name"), label: n.sortName, tip: "groupsSortName" },
                     ]}
                   />
                 </>

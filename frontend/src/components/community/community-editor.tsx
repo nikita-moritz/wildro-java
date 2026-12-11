@@ -9,6 +9,7 @@ import type { Dictionary } from "@/lib/dictionaries";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
+import { tip } from "@/lib/tip";
 
 export interface CommunityInitial {
   slug: string;
@@ -125,6 +126,7 @@ export function CommunityEditor({
                 key={type}
                 type="button"
                 aria-pressed={on}
+                {...tip("groupActivity")}
                 onClick={() => setActivities((now) => (on ? now.filter((each) => each !== type) : [...now, type]))}
                 className={cn(
                   "flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors pointer-coarse:h-11",
@@ -147,7 +149,7 @@ export function CommunityEditor({
             <span className="tabular-nums">
               {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)}
             </span>
-            <Button type="button" variant="outline" className="h-10" onClick={() => setPlace(null)}>
+            <Button type="button" variant="outline" className="h-10" onClick={() => setPlace(null)} {...tip("groupPlaceClear")}>
               {t.placeClear}
             </Button>
           </div>
@@ -177,7 +179,7 @@ export function CommunityEditor({
           {error}
         </p>
       )}
-      <Button type="submit" className="h-11 self-start" disabled={busy}>
+      <Button type="submit" className="h-11 self-start" disabled={busy} {...tip(initial ? "saveChanges" : "groupCreate")}>
         {initial ? t.save : t.create}
       </Button>
     </form>

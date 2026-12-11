@@ -14,6 +14,7 @@ import { isLocale } from "@/lib/locales";
 import { errorCode, getMine } from "@/lib/own-events";
 import { routes } from "@/lib/routes";
 import { requireSignedIn } from "@/lib/signed-in-page";
+import { tip } from "@/lib/tip";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account/events/[slug]">): Promise<Metadata> {
   const { locale } = await params;
@@ -72,7 +73,7 @@ export default async function EditEventPage({ params, searchParams }: PageProps<
       <Notice text={done} />
       {/* Just published: the next step is telling people. The public page opens its share dialog on #share. */}
       {query.done === "publish" && event.status === "PUBLISHED" && (
-        <Button asChild className="h-11 self-start">
+        <Button asChild className="h-11 self-start" {...tip("ownShareNow")}>
           <Link href={`${routes.event(locale, event.slug)}#share`}>{t.own.shareNow}</Link>
         </Button>
       )}
@@ -83,21 +84,21 @@ export default async function EditEventPage({ params, searchParams }: PageProps<
 
       <div className="flex flex-wrap gap-2">
         {(event.status === "PUBLISHED" || event.status === "CANCELLED") && (
-          <Button asChild variant="outline" className="h-11">
+          <Button asChild variant="outline" className="h-11" {...tip("viewPublic")}>
             <Link href={routes.event(locale, event.slug)}>{t.own.viewPublic}</Link>
           </Button>
         )}
         {event.status === "DRAFT" && (
           <form method="post" action={`/api/own/events/${encodeURIComponent(event.slug)}/publish`}>
             <input type="hidden" name="locale" value={locale} />
-            <Button type="submit" className="h-11">
+            <Button type="submit" className="h-11" {...tip("ownPublish")}>
               {t.own.publish}
             </Button>
           </form>
         )}
         {/* Any of one's events can start the next one, a past or cancelled one too; a suspended one cannot. */}
         {event.status !== "SUSPENDED" && (
-          <Button asChild variant="outline" className="h-11">
+          <Button asChild variant="outline" className="h-11" {...tip("ownDuplicate")}>
             <Link href={routes.newEvent(locale, { from: event.slug })}>{t.own.duplicate}</Link>
           </Button>
         )}
@@ -144,7 +145,7 @@ export default async function EditEventPage({ params, searchParams }: PageProps<
                 className="w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium"
               />
             </label>
-            <Button type="submit" className="h-11">
+            <Button type="submit" className="h-11" {...tip("pictureUpload")}>
               {t.own.coverUpload}
             </Button>
           </form>
@@ -152,7 +153,7 @@ export default async function EditEventPage({ params, searchParams }: PageProps<
             <form method="post" action={`/api/own/events/${encodeURIComponent(event.slug)}/cover`}>
               <input type="hidden" name="locale" value={locale} />
               <input type="hidden" name="intent" value="remove" />
-              <Button type="submit" variant="outline" size="sm" className="text-destructive">
+              <Button type="submit" variant="outline" size="sm" className="text-destructive" {...tip("ownCoverRemove")}>
                 {t.own.coverRemove}
               </Button>
             </form>

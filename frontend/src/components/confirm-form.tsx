@@ -1,4 +1,5 @@
 import { Button, buttonVariants } from "@/components/ui/button";
+import { tip } from "@/lib/tip";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,6 +25,7 @@ export function ConfirmForm({
   return (
     <details className="group">
       <summary
+        {...tip("confirmOpen")}
         className={cn(
           buttonVariants({ variant: "outline", size }),
           "cursor-pointer list-none text-destructive group-open:bg-muted [&::-webkit-details-marker]:hidden",
@@ -36,7 +38,7 @@ export function ConfirmForm({
           <input key={name} type="hidden" name={name} value={value} />
         ))}
         <p>{question}</p>
-        <Button type="submit" variant="destructive" size="touch" className="self-start">
+        <Button type="submit" variant="destructive" size="touch" className="self-start" {...tip("confirmYes")}>
           {yes}
         </Button>
       </form>

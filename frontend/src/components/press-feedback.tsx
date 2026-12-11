@@ -2,11 +2,14 @@
 
 import { useEffect } from "react";
 
+import type { TipKey } from "@/lib/tip";
+
 /**
  * One mechanism for every button on every page: a short hint on hover (and on
  * keyboard focus), a wave on press. It listens on the document, so no button
- * has to opt in; `data-hint` sets a hint, `data-press` adds a link that acts
- * like a button (tabs, segments), `data-no-hint` keeps one quiet.
+ * has to opt in; `data-tip` names what a button with words does (lib/tip.ts),
+ * `data-hint` sets a hint outright, `data-press` adds a link that acts like a
+ * button (tabs, segments, the header's sections), `data-no-hint` keeps one quiet.
  */
 
 const PRESSABLE = [
@@ -21,6 +24,7 @@ const PRESSABLE = [
   "summary",
   "[data-press]",
   "[data-hint]",
+  "[data-tip]",
   'input[type="submit"]',
   'input[type="button"]',
 ].join(",");
@@ -34,6 +38,11 @@ const HINT_CLASS =
 
 function pressable(node: EventTarget | null): HTMLElement | null {
   return node instanceof Element ? node.closest<HTMLElement>(PRESSABLE) : null;
+}
+
+function within(element: HTMLElement, x: number, y: number): boolean {
+  const box = element.getBoundingClientRect();
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
 }
 
 function disabled(element: HTMLElement): boolean {
@@ -71,16 +80,17 @@ function labelledBy(element: HTMLElement): string | null {
 }
 
 /**
- * What to say about a button: its own hint or label, else its hidden words when
- * it shows only an icon, else its full text when that text is cut off. A button
- * whose words are all in sight says nothing more.
+ * What to say about a button: its own hint, what its tip says it does
+ * (lib/tip.ts), or its label; else its hidden words when it shows only an icon,
+ * else its full text when that text is cut off.
  */
-function hintOf(element: HTMLElement): string | null {
+function hintOf(element: HTMLElement, tips: Record<string, string>): string | null {
   if (element.hasAttribute("data-no-hint")) {
     return null;
   }
+  const tipped = element.dataset.tip ? tips[element.dataset.tip] : undefined;
   const own =
-    element.dataset.hint ?? element.getAttribute("aria-label") ?? labelledBy(element) ?? element.dataset.pressTitle ?? null;
+    element.dataset.hint ?? tipped ?? element.getAttribute("aria-label") ?? labelledBy(element) ?? element.dataset.pressTitle ?? null;
   if (own?.trim()) {
     return own.trim();
   }
@@ -131,7 +141,7 @@ function wave(element: HTMLElement, x: number, y: number) {
   window.setTimeout(() => layer.remove(), 1000);
 }
 
-export function PressFeedback() {
+export function PressFeedback({ tips }: { tips: Record<TipKey, string> }) {
   useEffect(() => {
     const hint = document.createElement("div");
     hint.setAttribute("role", "tooltip");
@@ -142,6 +152,8 @@ export function PressFeedback() {
 
     let current: HTMLElement | null = null;
     let timer: number | undefined;
+    // Pressed once, a button has said enough: quiet until the pointer leaves it.
+    let pressed: HTMLElement | null = null;
 
     const place = (element: HTMLElement) => {
       const box = element.getBoundingClientRect();
@@ -180,7 +192,7 @@ export function PressFeedback() {
         if (current !== element || !element.isConnected || element.getAttribute("aria-expanded") === "true") {
           return;
         }
-        const text = hintOf(element);
+        const text = hintOf(element, tips);
         if (!text) {
           return;
         }
@@ -196,11 +208,15 @@ export function PressFeedback() {
         return;
       }
       const element = pressable(event.target);
-      if (element && element !== current && !disabled(element)) {
+      if (element && element !== current && element !== pressed && !disabled(element)) {
         show(element);
       }
     };
     const onOut = (event: PointerEvent) => {
+      // A page transition lays its picture over the button and the pointer seems to leave; only leaving its box counts.
+      if (pressed && !within(pressed, event.clientX, event.clientY)) {
+        pressed = null;
+      }
       if (current && !(event.relatedTarget instanceof Node && current.contains(event.relatedTarget))) {
         hide();
       }
@@ -222,6 +238,7 @@ export function PressFeedback() {
         return;
       }
       const element = pressable(event.target);
+      pressed = element;
       if (element && !disabled(element)) {
         wave(element, event.clientX, event.clientY);
       }
@@ -265,6 +282,6 @@ export function PressFeedback() {
       window.removeEventListener("scroll", hide, { capture: true });
       window.removeEventListener("blur", hide);
     };
-  }, []);
+  }, [tips]);
   return null;
 }

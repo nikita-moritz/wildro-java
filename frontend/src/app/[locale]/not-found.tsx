@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/dictionaries";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
+import { tip } from "@/lib/tip";
 
 /** A not-found file receives no params, so the language comes from the address. */
 export default function NotFound() {
@@ -21,7 +22,7 @@ export default function NotFound() {
       <title>{`${t.notFound.title} · ${t.site.name}`}</title>
       <h1 className="text-3xl font-semibold tracking-tight">{t.notFound.title}</h1>
       <p className="text-muted-foreground">{t.notFound.body}</p>
-      <Button asChild size="lg">
+      <Button asChild size="lg" {...tip("notFoundBack")}>
         <Link href={routes.feed(locale)}>{t.notFound.back}</Link>
       </Button>
       {/* No footer here: the imprint floats, one click away (§ 5 DDG). */}

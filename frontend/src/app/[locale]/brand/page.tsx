@@ -13,6 +13,7 @@ import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { tip } from "@/lib/tip";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/brand">): Promise<Metadata> {
   const { locale } = await params;
@@ -77,13 +78,13 @@ export default async function BrandPage({ params }: PageProps<"/[locale]/brand">
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline" className="h-11 gap-2">
+            <Button asChild variant="outline" className="h-11 gap-2" {...tip("brandSvg")}>
               <a href="/logo.svg" download="wildro-logo.svg">
                 <Download className="h-4 w-4" aria-hidden />
                 {b.downloadSvg}
               </a>
             </Button>
-            <Button asChild variant="outline" className="h-11 gap-2">
+            <Button asChild variant="outline" className="h-11 gap-2" {...tip("brandIcon")}>
               <a href="/icons/icon-512.png" download="wildro-icon-512.png">
                 <Download className="h-4 w-4" aria-hidden />
                 {b.downloadIcon}

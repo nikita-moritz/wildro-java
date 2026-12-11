@@ -12,6 +12,7 @@ import { isLocale } from "@/lib/locales";
 import { moderates, openReports } from "@/lib/own-events";
 import { routes } from "@/lib/routes";
 import { requireSignedIn } from "@/lib/signed-in-page";
+import { tip } from "@/lib/tip";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/moderation">): Promise<Metadata> {
   const { locale } = await params;
@@ -87,7 +88,7 @@ export default async function ModerationPage({ params, searchParams }: PageProps
                       <textarea name="reason" required maxLength={2000} rows={2} className="w-full rounded-lg border bg-background px-3 py-2 text-base" />
                     </label>
                   </div>
-                  <Button type="submit" variant="outline" className="h-11 self-start">
+                  <Button type="submit" variant="outline" className="h-11 self-start" {...tip("modLogoRemove")}>
                     {t.moderation.logoRemove}
                   </Button>
                 </form>
@@ -100,10 +101,10 @@ export default async function ModerationPage({ params, searchParams }: PageProps
                   <textarea name="reason" required maxLength={2000} rows={2} className="w-full rounded-lg border bg-background px-3 py-2 text-base" />
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="submit" className="h-11">
+                  <Button type="submit" className="h-11" {...tip("modSuspend")}>
                     {t.moderation.suspend}
                   </Button>
-                  <Button type="submit" variant="outline" className="h-11" formAction="/api/moderation/dismiss" formNoValidate name="report" value={String(report.id)}>
+                  <Button type="submit" variant="outline" className="h-11" formAction="/api/moderation/dismiss" formNoValidate name="report" value={String(report.id)} {...tip("modDismiss")}>
                     {t.moderation.dismiss}
                   </Button>
                 </div>
@@ -120,7 +121,7 @@ export default async function ModerationPage({ params, searchParams }: PageProps
           {t.moderation.reinstate}
           <input name="slug" required placeholder="event-address-2026-11-25" className="h-11 w-full rounded-lg border bg-background px-3 text-base" />
         </label>
-        <Button type="submit" variant="outline" className="h-11 self-start">
+        <Button type="submit" variant="outline" className="h-11 self-start" {...tip("modReinstate")}>
           {t.moderation.reinstate}
         </Button>
       </form>

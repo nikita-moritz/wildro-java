@@ -9,6 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import type { Dictionary } from "@/lib/dictionaries";
 import { type Channel, facebookUrl, telegramUrl, whatsappUrl } from "@/lib/share";
 import { cn } from "@/lib/utils";
+import { tip } from "@/lib/tip";
 
 const CHANNELS: Channel[] = ["whatsapp", "telegram", "facebook", "instagram"];
 
@@ -132,7 +133,7 @@ export function ShareBar({
     <div className="flex flex-wrap gap-2">
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button type="button" className="h-11 gap-2 rounded-full px-4">
+          <Button type="button" className="h-11 gap-2 rounded-full px-4" {...tip("shareOpen")}>
             <Share2 className="h-4 w-4" aria-hidden />
             {t.share}
           </Button>
@@ -147,18 +148,19 @@ export function ShareBar({
                 type="button"
                 variant="outline"
                 className="h-11 gap-2 rounded-full"
+                {...tip("sharePhone")}
                 onClick={() => void navigator.share({ title, text: `${title}\n${line}`, url }).catch(() => {})}
               >
                 <Smartphone className="h-4 w-4" aria-hidden />
                 {t.viaPhone}
               </Button>
             )}
-            <Button type="button" variant="outline" className="h-11 gap-2 rounded-full" onClick={() => void copy(url, "link")}>
+            <Button type="button" variant="outline" className="h-11 gap-2 rounded-full" onClick={() => void copy(url, "link")} {...tip("shareCopyLink")}>
               {copied === "link" ? <Check className="h-4 w-4" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}
               {copied === "link" ? t.copied : t.copyLink}
             </Button>
             {posterUrl && (
-              <Button asChild variant="outline" className="h-11 gap-2 rounded-full">
+              <Button asChild variant="outline" className="h-11 gap-2 rounded-full" {...tip("sharePoster")}>
                 <a href={posterUrl}>
                   <FileText className="h-4 w-4" aria-hidden />
                   {t.poster}
@@ -175,6 +177,7 @@ export function ShareBar({
                   type="button"
                   role="tab"
                   aria-selected={each === channel}
+                  {...tip("shareChannel")}
                   onClick={() => setChannel(each)}
                   className={cn(
                     "min-h-10 min-w-0 truncate rounded-full px-1 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm",
@@ -204,6 +207,7 @@ export function ShareBar({
                         type="button"
                         variant="outline"
                         className="h-11 gap-2 rounded-full px-3"
+                        {...tip("shareImage")}
                         onClick={() => void shareImage(images[format], `${format}.webp`)}
                       >
                         {canShareImage ? <Share2 className="h-4 w-4" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
@@ -226,11 +230,11 @@ export function ShareBar({
             {channel === "facebook" && <p className="text-xs text-muted-foreground">{t.facebookHint}</p>}
             <div className="flex flex-wrap gap-2">
               {channel !== "instagram" && (
-                <Button type="button" className="h-11 rounded-full" onClick={openChannel}>
+                <Button type="button" className="h-11 rounded-full" onClick={openChannel} {...tip("shareOpenApp")}>
                   {t.open[channel]}
                 </Button>
               )}
-              <Button type="button" variant="outline" className="h-11 gap-2 rounded-full" onClick={() => void copy(text, "text")}>
+              <Button type="button" variant="outline" className="h-11 gap-2 rounded-full" onClick={() => void copy(text, "text")} {...tip("shareCopyText")}>
                 {copied === "text" ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
                 {copied === "text" ? t.textCopied : t.copyText}
               </Button>
@@ -244,7 +248,7 @@ export function ShareBar({
 
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" className="h-11 gap-2 rounded-full px-4 data-[state=open]:bg-muted">
+          <Button type="button" variant="outline" className="h-11 gap-2 rounded-full px-4 data-[state=open]:bg-muted" {...tip("shareCalendar")}>
             <CalendarPlus className="h-4 w-4" aria-hidden />
             {calendar.label}
             <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden />

@@ -1,10 +1,12 @@
 import { Plus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 
 import { LegalIsland, PANEL_LEGAL_ISLAND } from "@/components/legal-island";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/lib/dictionaries";
+import { LIST_TRANSITION } from "@/lib/list-transition";
+import { tip, type TipKey } from "@/lib/tip";
 import type { Locale } from "@/lib/locales";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +38,8 @@ export function ListPanel({
   children: ReactNode;
 }) {
   return (
+    // What the map's list island grows into, and what stays put between the lists (lib/list-transition.ts).
+    <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
     <div
       data-feed-panel
       className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none md:fixed md:top-[4.5rem] md:bottom-14 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:mx-0 md:w-auto md:max-w-none md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-card md:pt-0 md:pb-3 md:shadow-xl md:tiles-chosen:left-3 md:tiles-chosen:right-3"
@@ -65,6 +69,7 @@ export function ListPanel({
         </div>,
       )}
     </div>
+    </ViewTransition>
   );
 }
 
@@ -109,6 +114,7 @@ export interface PillTab {
   icon: LucideIcon;
   /** Reads the session: not prefetched. */
   personal: boolean;
+  tip: TipKey;
 }
 
 /** The pill tabs of a list, the current one filled, with something at the right end of the row. */
@@ -128,12 +134,13 @@ export function PillTabs({
   return (
     <div className={cn("flex basis-full items-start gap-3 pb-1", className)}>
       <nav aria-label={label} className="flex flex-wrap gap-1.5">
-        {tabs.map(({ key, href, label, icon: Icon, personal }) => (
+        {tabs.map(({ key, href, label, icon: Icon, personal, tip: tipKey }) => (
           <Link
             key={key}
             href={href}
             prefetch={personal ? false : undefined}
             data-press
+            {...tip(tipKey)}
             aria-current={key === current ? "page" : undefined}
             className={cn(
               "flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors pointer-coarse:h-11",
@@ -160,7 +167,7 @@ export function Segmented({
   personal = false,
   className,
 }: {
-  items: { key: string; href: string; label: string }[];
+  items: { key: string; href: string; label: string; tip: TipKey }[];
   current: string;
   label: string;
   personal?: boolean;
@@ -168,12 +175,13 @@ export function Segmented({
 }) {
   return (
     <nav aria-label={label} className={cn("flex shrink-0 rounded-full border bg-muted/60 p-0.5", className)}>
-      {items.map(({ key, href, label }) => (
+      {items.map(({ key, href, label, tip: tipKey }) => (
         <Link
           key={key}
           href={href}
           prefetch={personal ? false : undefined}
           data-press
+          {...tip(tipKey)}
           aria-current={key === current ? "page" : undefined}
           className={cn(
             "flex h-9 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors pointer-coarse:h-10",
@@ -192,11 +200,11 @@ export function Segmented({
  * showing beside it on hover or keyboard focus. Not prefetched: the editor
  * behind it reads the session; a guest signs in first and comes back to it.
  */
-export function AddButton({ href, label }: { href: string; label: string }) {
+export function AddButton({ href, label, tip: tipKey }: { href: string; label: string; tip: TipKey }) {
   return (
     <Button asChild className="h-10 w-10 shrink-0 rounded-full p-0 pointer-coarse:h-11 pointer-coarse:w-11">
-      {/* The hint on hover is the label, shown by PressFeedback like every button's. */}
-      <Link href={href} prefetch={false} aria-label={label}>
+      {/* The hint on hover comes from PressFeedback, like every button's. */}
+      <Link href={href} prefetch={false} aria-label={label} {...tip(tipKey)}>
         <Plus className="h-5 w-5" aria-hidden />
       </Link>
     </Button>

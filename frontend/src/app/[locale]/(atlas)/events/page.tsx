@@ -11,7 +11,7 @@ import { getFeed } from "@/lib/events-api";
 import { filterToParams, isEmptyFilter, parseFilter } from "@/lib/feed-filter";
 import { parseFeedPage } from "@/lib/feed-page";
 import { searchWords } from "@/lib/highlight";
-import { FEED_SCROLLER, FEED_UPDATE, LIST_TRANSITION } from "@/lib/list-transition";
+import { FEED_SCROLLER, FEED_UPDATE } from "@/lib/list-transition";
 import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
@@ -65,9 +65,7 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
 
   return (
     <main className="relative isolate flex flex-1 flex-col">
-      {/* What the map's list island grows into (lib/list-transition.ts). */}
-      <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
-        <EventsPanel
+      <EventsPanel
           current="all"
           when="upcoming"
           locale={locale}
@@ -106,7 +104,6 @@ export default async function FeedPage({ params, searchParams }: PageProps<"/[lo
             />
           )}
         </EventsPanel>
-      </ViewTransition>
     </main>
   );
 }

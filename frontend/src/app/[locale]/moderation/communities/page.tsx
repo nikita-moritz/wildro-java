@@ -15,6 +15,7 @@ import { isLocale } from "@/lib/locales";
 import { moderates } from "@/lib/own-events";
 import { routes } from "@/lib/routes";
 import { requireSignedIn } from "@/lib/signed-in-page";
+import { tip } from "@/lib/tip";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/moderation/communities">): Promise<Metadata> {
   const { locale } = await params;
@@ -79,7 +80,7 @@ export default async function ModerateCommunitiesPage({ params, searchParams }: 
           placeholder={m.search}
           className="h-11 w-full rounded-lg border bg-background px-3 text-base"
         />
-        <Button type="submit" variant="outline" className="h-11">
+        <Button type="submit" variant="outline" className="h-11" {...tip("modSearch")}>
           {m.searchButton}
         </Button>
       </form>
@@ -136,7 +137,7 @@ export default async function ModerateCommunitiesPage({ params, searchParams }: 
                         <textarea name="reason" required maxLength={2000} rows={2} className="w-full rounded-lg border bg-background px-3 py-2 text-base" />
                       </label>
                     </div>
-                    <Button type="submit" variant="outline" className="h-11 self-start">
+                    <Button type="submit" variant="outline" className="h-11 self-start" {...tip("modLogoRemove")}>
                       {m.logoRemove}
                     </Button>
                   </form>
@@ -159,7 +160,7 @@ export default async function ModerateCommunitiesPage({ params, searchParams }: 
                         <form method="post" action="/api/moderation/communities/dismiss">
                           {hidden(community.slug)}
                           <input type="hidden" name="report" value={String(report.id)} />
-                          <Button type="submit" variant="outline" className="h-11">
+                          <Button type="submit" variant="outline" className="h-11" {...tip("modDismiss")}>
                             {m.dismiss}
                           </Button>
                         </form>
@@ -176,7 +177,7 @@ export default async function ModerateCommunitiesPage({ params, searchParams }: 
                     </p>
                     <form method="post" action="/api/moderation/communities/reinstate">
                       {hidden(community.slug)}
-                      <Button type="submit" variant="outline" className="h-11">
+                      <Button type="submit" variant="outline" className="h-11" {...tip("modReinstate")}>
                         {m.reinstate}
                       </Button>
                     </form>
@@ -188,7 +189,7 @@ export default async function ModerateCommunitiesPage({ params, searchParams }: 
                       {m.communityReason}
                       <textarea name="reason" required maxLength={2000} rows={2} className="w-full rounded-lg border bg-background px-3 py-2 text-base" />
                     </label>
-                    <Button type="submit" className="h-11 self-start">
+                    <Button type="submit" className="h-11 self-start" {...tip("modSuspend")}>
                       {m.suspend}
                     </Button>
                   </form>
@@ -211,7 +212,7 @@ export default async function ModerateCommunitiesPage({ params, searchParams }: 
                         </select>
                       </label>
                       <p className="text-xs text-muted-foreground">{m.transferHint}</p>
-                      <Button type="submit" variant="outline" className="h-11 self-start">
+                      <Button type="submit" variant="outline" className="h-11 self-start" {...tip("modTransfer")}>
                         {m.transfer}
                       </Button>
                     </form>

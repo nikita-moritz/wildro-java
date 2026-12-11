@@ -30,9 +30,9 @@ export function EventsNav({
       current={current}
       end={end}
       tabs={[
-        { key: "all", href: eventsTab(locale, "all", when), label: t.all, icon: CalendarDays, personal: false },
-        { key: "mine", href: eventsTab(locale, "mine", when), label: t.mine, icon: UserRound, personal: true },
-        { key: "saved", href: eventsTab(locale, "saved", when), label: t.saved, icon: Bookmark, personal: true },
+        { key: "all", href: eventsTab(locale, "all", when), label: t.all, icon: CalendarDays, personal: false, tip: "eventsAll" },
+        { key: "mine", href: eventsTab(locale, "mine", when), label: t.mine, icon: UserRound, personal: true, tip: "eventsMine" },
+        { key: "saved", href: eventsTab(locale, "saved", when), label: t.saved, icon: Bookmark, personal: true, tip: "eventsSaved" },
       ]}
     />
   );
@@ -64,8 +64,8 @@ export function WhenSwitch({
       personal={current !== "all"}
       className={className}
       items={[
-        { key: "upcoming", href: eventsTab(locale, current, "upcoming", query), label: t.upcoming },
-        { key: "past", href: eventsTab(locale, current, "past", query), label: t.past },
+        { key: "upcoming", href: eventsTab(locale, current, "upcoming", query), label: t.upcoming, tip: "eventsUpcoming" },
+        { key: "past", href: eventsTab(locale, current, "past", query), label: t.past, tip: "eventsPast" },
       ]}
     />
   );

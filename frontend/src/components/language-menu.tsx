@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { LOCALES, type Locale } from "@/lib/locales";
+import { tip } from "@/lib/tip";
 import { useHoverMenu } from "@/lib/use-hover-menu";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +55,7 @@ export function LanguageMenu({
         {...menu.trigger}
         aria-label={label}
         title={label}
+        {...tip("navLanguage")}
         className={cn(className, "gap-1 px-4 text-sm font-medium")}
       >
         {LABELS[locale].short}

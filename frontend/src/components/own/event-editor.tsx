@@ -10,6 +10,7 @@ import type { Dictionary } from "@/lib/dictionaries";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { MAX_UPLOAD } from "@/lib/upload-limit";
 import { ACTIVITY_TYPES, DIFFICULTIES, type ActivityType, type Difficulty } from "@/lib/vocabulary";
+import { tip } from "@/lib/tip";
 
 /** What the editor starts from: an existing event, or nothing. */
 export interface EditorInitial {
@@ -344,7 +345,7 @@ export function EventEditor({
           </label>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" className="h-11" onClick={useMyLocation}>
+          <Button type="button" variant="outline" className="h-11" onClick={useMyLocation} {...tip("ownUseLocation")}>
             {own.useMyLocation}
           </Button>
         </div>
@@ -416,18 +417,19 @@ export function EventEditor({
 
       <div className="flex flex-wrap gap-2">
         {initial ? (
-          <Button type="submit" className="h-11" disabled={busy}>
+          <Button type="submit" className="h-11" disabled={busy} {...tip("saveChanges")}>
             {own.save}
           </Button>
         ) : (
           <>
-            <Button type="submit" variant="outline" className="h-11" disabled={busy}>
+            <Button type="submit" variant="outline" className="h-11" disabled={busy} {...tip("ownSaveDraft")}>
               {own.saveDraft}
             </Button>
             <Button
               type="button"
               className="h-11"
               disabled={busy}
+              {...tip("ownSaveAndPublish")}
               onClick={(event) => void submit(event.currentTarget.form!, true)}
             >
               {own.saveAndPublish}

@@ -13,6 +13,7 @@ import type { Locale } from "@/lib/locales";
 import { ACTIVITY_TYPES, DIFFICULTIES, type ActivityType, type Difficulty } from "@/lib/vocabulary";
 import { cn } from "@/lib/utils";
 import { FEED_UPDATE } from "@/lib/list-transition";
+import { tip } from "@/lib/tip";
 
 /**
  * The working version's Filters button and panel, on the list and on the map.
@@ -171,6 +172,7 @@ export function FiltersPanel({
   return (
     <details ref={details} onToggle={askMyGroups} className={cn("group", inline ? "contents" : "relative")}>
       <summary
+        {...tip("filtersOpen")}
         className={cn(
           // h-11: the height of the search box beside it on the events page.
           "flex h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg border bg-card/90 px-3 text-sm font-medium shadow-sm backdrop-blur transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden",
@@ -205,6 +207,7 @@ export function FiltersPanel({
           <Link
             href={action}
             onClick={reset}
+            {...tip("filtersReset")}
             className={cn(
               "-my-1.5 flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none lg:my-0 lg:min-h-8",
               activeCount > 0
@@ -301,6 +304,7 @@ export function FiltersPanel({
                 variant={location.state === "on" ? "default" : "outline"}
                 size="sm"
                 onClick={location.state === "on" ? () => setLocation({ state: "off" }) : locate}
+                {...tip("filtersNearMe")}
                 className="h-11 gap-1.5 lg:h-8"
               >
                 <LocateFixed className="h-4 w-4" />
@@ -333,7 +337,7 @@ export function FiltersPanel({
           </fieldset>
         )}
 
-        <Button type="submit" size="touch" className="w-full" disabled={pending}>
+        <Button type="submit" size="touch" className="w-full" disabled={pending} {...tip("filtersApply")}>
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
           {t.apply}
         </Button>

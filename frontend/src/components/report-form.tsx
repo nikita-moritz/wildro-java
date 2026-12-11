@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/lib/dictionaries";
+import { tip } from "@/lib/tip";
 
 const REASONS = ["SPAM", "MISLEADING", "DANGEROUS", "ILLEGAL", "PERSONAL_DATA", "OTHER"] as const;
 
@@ -45,7 +46,7 @@ export function ReportForm({
   }
   return (
     <details className="group text-sm">
-      <summary className="-ml-2 flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-full px-2 text-muted-foreground hover:text-foreground">
+      <summary {...tip("reportOpen")} className="-ml-2 flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-full px-2 text-muted-foreground hover:text-foreground">
         <Flag className="h-3.5 w-3.5" />
         {target === "community" ? t.openCommunity : t.open}
       </summary>
@@ -76,7 +77,7 @@ export function ReportForm({
             {state === "tooMany" ? t.tooMany : t.failed}
           </p>
         )}
-        <Button type="submit" className="h-11 self-start" disabled={state === "busy"}>
+        <Button type="submit" className="h-11 self-start" disabled={state === "busy"} {...tip("reportSend")}>
           {t.send}
         </Button>
       </form>

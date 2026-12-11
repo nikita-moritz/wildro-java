@@ -1,4 +1,5 @@
 import type { CountForms } from "@/lib/format";
+import type { TipKey } from "@/lib/tip";
 import type { ActivityType, Difficulty } from "@/lib/vocabulary";
 
 /**
@@ -506,6 +507,8 @@ export interface Dictionary {
     logoUpload: string;
     logoRemove: string;
   };
+  /** What a button with words does, shown on hover (lib/tip.ts). */
+  tips: Record<TipKey, string>;
 }
 
 /** Mapbox reads these as its own labels; the layer names name the layer the button switches to. */

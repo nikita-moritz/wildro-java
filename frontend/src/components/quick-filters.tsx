@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { MAX_RADIUS_KM, RADIUS_STEP_KM } from "@/lib/feed-filter";
+import { tip, type TipKey } from "@/lib/tip";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_TYPES, type ActivityType } from "@/lib/vocabulary";
 import { FEED_UPDATE } from "@/lib/list-transition";
@@ -220,6 +221,7 @@ export function QuickFilters({
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
       <QuickChip
+        tip="chipType"
         name={t.type}
         label={typeLabel}
         active={types.length > 0}
@@ -237,6 +239,7 @@ export function QuickFilters({
       </QuickChip>
       {dates && (
         <QuickChip
+          tip="chipDate"
           name={t.date}
           label={dateLabel}
           active={date !== ""}
@@ -254,6 +257,7 @@ export function QuickFilters({
         </QuickChip>
       )}
       <QuickChip
+        tip="chipRadius"
         name={t.radius}
         label={radiusLabel}
         active={around}
@@ -296,6 +300,7 @@ function QuickChip({
   options,
   title,
   narrow,
+  tip: tipKey,
   children,
 }: {
   name: string;
@@ -308,6 +313,7 @@ function QuickChip({
   options: string;
   title?: string;
   narrow?: boolean;
+  tip: TipKey;
   children: React.ReactNode;
 }) {
   const pointer = useRef("");
@@ -332,6 +338,7 @@ function QuickChip({
             onClick={onToggle}
             aria-pressed={active}
             aria-label={active ? `${name}: ${label}` : name}
+            {...tip(tipKey)}
             className={cn(CHIP_HALF, "pr-1 pl-3")}
           >
             {label}
@@ -341,6 +348,7 @@ function QuickChip({
             type="button"
             aria-label={`${name}, ${options}`}
             aria-expanded={open}
+            {...tip("chipOptions")}
             onPointerDown={(event) => {
               pointer.current = event.pointerType;
               wasOpen.current = open;

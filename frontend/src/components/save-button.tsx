@@ -8,6 +8,7 @@ import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { toggleSaved, useSaved } from "@/lib/use-saved";
 import { cn } from "@/lib/utils";
+import { tip } from "@/lib/tip";
 
 /**
  * The bookmark (owner's call, 2026-12-11). The page around it is one cached
@@ -54,7 +55,7 @@ export function SaveButton({
         onClick={press}
         aria-pressed={on}
         aria-label={label}
-        title={label}
+        {...tip(on ? "eventUnsave" : "eventSave")}
         className={cn(
           "z-10 flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full bg-white text-neutral-800 shadow-md ring-1 ring-black/5 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
           on && "text-primary",
@@ -71,6 +72,7 @@ export function SaveButton({
       variant="outline"
       onClick={press}
       aria-pressed={on}
+      {...tip(on ? "eventUnsave" : "eventSave")}
       className={cn("h-11 gap-2 rounded-full px-4", on && "border-primary/40 text-primary", className)}
     >
       {icon}

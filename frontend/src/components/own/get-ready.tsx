@@ -5,6 +5,7 @@ import type { Dictionary } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { TERMS_VERSION } from "@/lib/terms";
+import { tip } from "@/lib/tip";
 
 /**
  * What a first event or group needs before its form: a public name and the
@@ -47,7 +48,7 @@ export function GetReady({
               autoComplete="nickname"
               className="h-11 flex-1 rounded-lg border bg-background px-3 text-base"
             />
-            <Button type="submit" className="h-11">
+            <Button type="submit" className="h-11" {...tip("saveName")}>
               {t.auth.save}
             </Button>
           </div>
@@ -67,7 +68,7 @@ export function GetReady({
               {t.own.termsRead}
             </Link>
           </span>
-          <Button type="submit" className="h-11 self-start">
+          <Button type="submit" className="h-11 self-start" {...tip("termsAccept")}>
             {t.own.termsAccept}
           </Button>
         </form>

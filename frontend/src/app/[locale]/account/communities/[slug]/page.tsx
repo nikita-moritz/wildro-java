@@ -18,6 +18,7 @@ import { listOfCommunity } from "@/lib/own-events";
 import { requestTime } from "@/lib/request-time";
 import { routes } from "@/lib/routes";
 import { requireSignedIn } from "@/lib/signed-in-page";
+import { tip, type TipKey } from "@/lib/tip";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account/communities/[slug]">): Promise<Metadata> {
   const { locale } = await params;
@@ -65,13 +66,20 @@ export default async function ManageCommunityPage({ params, searchParams }: Page
   const upcoming = role === "OWNER" && active ? (await getCommunityEvents(community.id, locale)).length : 0;
   const failed = typeof query.error === "string" ? c.errors[communityCode(query.error)] : null;
   const api = `/api/communities/${encodeURIComponent(slug)}`;
-  const form = (action: string, fields: Record<string, string>, label: string, variant: "default" | "outline" = "outline", danger = false) => (
+  const form = (
+    action: string,
+    fields: Record<string, string>,
+    label: string,
+    tipKey: TipKey,
+    variant: "default" | "outline" = "outline",
+    danger = false,
+  ) => (
     <form method="post" action={`${api}/${action}`}>
       <input type="hidden" name="locale" value={locale} />
       {Object.entries(fields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <Button type="submit" variant={variant} size="sm" className={danger ? "text-destructive" : undefined}>
+      <Button type="submit" variant={variant} size="sm" className={danger ? "text-destructive" : undefined} {...tip(tipKey)}>
         {label}
       </Button>
     </form>
@@ -89,11 +97,11 @@ export default async function ManageCommunityPage({ params, searchParams }: Page
       {!active && <Notice text={c.closed} />}
       <div className="flex flex-wrap gap-2">
         {manages(role) && active && (
-          <Button asChild className="h-11">
+          <Button asChild className="h-11" {...tip("groupNewEvent")}>
             <Link href={routes.newEvent(locale, { group: slug })}>{c.newEventHere}</Link>
           </Button>
         )}
-        <Button asChild variant="outline" className="h-11">
+        <Button asChild variant="outline" className="h-11" {...tip("viewPublic")}>
           <Link href={routes.community(locale, slug)}>{t.own.viewPublic}</Link>
         </Button>
       </div>
@@ -131,11 +139,11 @@ export default async function ManageCommunityPage({ params, searchParams }: Page
                 className="w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium"
               />
             </label>
-            <Button type="submit" className="h-11">
+            <Button type="submit" className="h-11" {...tip("pictureUpload")}>
               {c.logoUpload}
             </Button>
           </form>
-          {community.logoUrl && form("logo", { intent: "remove" }, c.logoRemove, "outline", true)}
+          {community.logoUrl && form("logo", { intent: "remove" }, c.logoRemove, "groupLogoRemove", "outline", true)}
         </section>
       )}
 
@@ -176,8 +184,8 @@ export default async function ManageCommunityPage({ params, searchParams }: Page
               </span>
               {active && member.role !== "OWNER" && (
                 <span className="flex flex-wrap gap-2">
-                  {role === "OWNER" && member.role === "MEMBER" && form("role", { user: member.userId, role: "ADMIN" }, c.makeAdmin)}
-                  {role === "OWNER" && member.role === "ADMIN" && form("role", { user: member.userId, role: "MEMBER" }, c.makeMember)}
+                  {role === "OWNER" && member.role === "MEMBER" && form("role", { user: member.userId, role: "ADMIN" }, c.makeAdmin, "groupMakeAdmin")}
+                  {role === "OWNER" && member.role === "ADMIN" && form("role", { user: member.userId, role: "MEMBER" }, c.makeMember, "groupMakeMember")}
                   {(role === "OWNER" || (role === "ADMIN" && member.role === "MEMBER")) && (
                     <ConfirmForm
                       action={`${api}/remove`}

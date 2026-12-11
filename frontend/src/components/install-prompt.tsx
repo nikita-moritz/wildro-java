@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { tip } from "@/lib/tip";
 
 // Chrome's install event; not in the DOM typings yet.
 type InstallEvent = Event & { prompt: () => Promise<void> };
@@ -98,6 +99,7 @@ export function InstallPrompt({ t, icon }: { t: InstallText; icon: string }) {
         <button
           type="button"
           onClick={install}
+          {...tip("installApp")}
           className="mt-4 min-h-11 w-full rounded-full bg-primary text-sm font-medium text-primary-foreground"
         >
           {t.install}
@@ -107,6 +109,7 @@ export function InstallPrompt({ t, icon }: { t: InstallText; icon: string }) {
         <button
           type="button"
           onClick={() => setMode(null)}
+          {...tip("installDismiss")}
           className="mt-4 min-h-11 w-full rounded-full border text-sm font-medium"
         >
           {t.gotIt}

@@ -13,6 +13,7 @@ import type { Dictionary } from "@/lib/dictionaries";
 import { legalLinks } from "@/lib/footer-links";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
+import { tip } from "@/lib/tip";
 import { useHoverMenu } from "@/lib/use-hover-menu";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,9 @@ const PILL =
  */
 const ISLAND = "pointer-events-auto flex items-center gap-1.5 rounded-full p-1 glass";
 
+/** The sections over the one shared map ((atlas)/layout.tsx), by their place in the header: map, events, groups. */
+const ATLAS = new Set([1, 2, 3]);
+
 export function SiteHeader({ locale, t }: { locale: Locale; t: HeaderText }) {
   return <SiteHeaderBar locale={locale} t={t} pathname={usePathname()} />;
 }
@@ -82,30 +86,32 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
 
   // The sections in the order the header shows them; going to one further left
   // brings the page in from the left, further right from the right (owner's call,
-  // 2026-12-10). Between the map and the events list the list island grows instead.
+  // 2026-12-10). Among the map, the events and the groups, which share the map
+  // behind them, nothing slides: the list island grows, or the panel stays (2026-12-11).
   // The account (with sign-in and moderation) is the last island on the right.
   const accountActive = (section === "account" && !onEvents) || section === "sign-in" || section === "moderation";
   const here = onHome ? 0 : onMap ? 1 : onEvents ? 2 : section === "communities" ? 3 : accountActive ? 4 : -1;
   const slide = (to: number): string[] => {
-    if ((here === 1 && to === 2) || (here === 2 && to === 1)) {
-      return ["list-grow"];
-    }
     if (to === here) {
       return [];
+    }
+    if (ATLAS.has(here) && ATLAS.has(to)) {
+      return ["list-grow"];
     }
     // Anywhere else (an event, the account) the home page is to the left of it and the rest to the right.
     return [to < here || (here === -1 && to === 0) ? "nav-from-left" : "nav-from-right"];
   };
 
   const links = [
-    { href: routes.map(locale), label: t.nav.map, icon: MapIcon, active: onMap, types: slide(1) },
-    { href: routes.feed(locale), label: t.nav.events, icon: List, active: onEvents, types: slide(2) },
+    { href: routes.map(locale), label: t.nav.map, icon: MapIcon, active: onMap, types: slide(1), tip: "navMap" as const },
+    { href: routes.feed(locale), label: t.nav.events, icon: List, active: onEvents, types: slide(2), tip: "navEvents" as const },
     {
       href: routes.communities(locale),
       label: t.nav.communities,
       icon: Users,
       active: section === "communities" || section === "community",
       types: slide(3),
+      tip: "navGroups" as const,
     },
   ];
 
@@ -114,7 +120,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
       href={routes.account(locale)}
       transitionTypes={slide(4)}
       aria-label={t.nav.account}
-      title={t.nav.account}
+      {...tip("navAccount")}
       aria-current={accountActive ? "page" : undefined}
       // A plain link, never prefetched: the page behind it reads the session.
       prefetch={false}
@@ -156,6 +162,7 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
             href={routes.home(locale)}
             transitionTypes={slide(0)}
             aria-current={onHome ? "page" : undefined}
+            {...tip("navHome")}
             className={cn(
               PILL,
               "pointer-events-auto group gap-2 px-4 text-base font-bold",
@@ -169,12 +176,13 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
           </Link>
 
           <nav className="hidden items-center gap-1.5 lg:flex">
-            {links.map(({ href, label, icon: Icon, active, types }) => (
+            {links.map(({ href, label, icon: Icon, active, types, tip: tipKey }) => (
               <Link
                 key={href}
                 href={href}
                 transitionTypes={types}
                 aria-current={active ? "page" : undefined}
+                {...tip(tipKey)}
                 className={cn(
                   PILL,
                   "pointer-events-auto gap-1.5 px-4 text-sm font-medium",

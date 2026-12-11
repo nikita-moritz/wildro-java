@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MAP_STYLE } from "@/lib/map-style";
 import { webglSupported } from "@/lib/webgl";
+import { tip } from "@/lib/tip";
 
 /**
  * Picks the starting point by a click on the map. Mapbox loads only after the
@@ -99,7 +100,7 @@ export function LocationPicker({
   }
   if (!open) {
     return (
-      <Button type="button" variant="outline" className="h-11 self-start" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" className="h-11 self-start" onClick={() => setOpen(true)} {...tip("pickOnMap")}>
         {label}
       </Button>
     );

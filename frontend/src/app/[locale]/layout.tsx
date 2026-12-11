@@ -100,7 +100,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         </ThemeProvider>
         <InstallPrompt t={t.install} icon={`${brand().icons}/icon-192.png`} />
         <AnalyticsTracker />
-        <PressFeedback />
+        <PressFeedback tips={t.tips} />
       </body>
     </html>
   );

@@ -13,6 +13,7 @@ import { FEED_UPDATE } from "@/lib/list-transition";
 import type { Locale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { useMounted } from "@/lib/use-mounted";
+import { tip } from "@/lib/tip";
 
 export interface FeedListText {
   next: string;
@@ -193,7 +194,7 @@ export function FeedList({
           {status === "failed" && (
             <>
               <p className="text-xs text-muted-foreground">{t.loadFailed}</p>
-              <Button variant="outline" size="sm" onClick={() => void load()}>
+              <Button variant="outline" size="sm" onClick={() => void load()} {...tip("retry")}>
                 {t.retry}
               </Button>
             </>

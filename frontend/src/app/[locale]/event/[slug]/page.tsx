@@ -37,6 +37,7 @@ import { routes } from "@/lib/routes";
 import { absoluteUrl, alternatesFor, serialiseJsonLd } from "@/lib/seo";
 import { googleCalendarUrl, shareText } from "@/lib/share";
 import { cn } from "@/lib/utils";
+import { tip } from "@/lib/tip";
 
 /**
  * The working version's event page: back link, title, chips, cover, a card of
@@ -372,7 +373,7 @@ export default async function EventPageRoute({ params }: PageProps<"/[locale]/ev
                 {event.sourceCheckedAt && t.event.lastChecked(formatDay(event.sourceCheckedAt, locale))}
               </p>
               {/* nofollow: the link is attribution and the way to sign up, not an endorsement. */}
-              <Button asChild size="touch" className="w-full">
+              <Button asChild size="touch" className="w-full" {...tip("eventToSource")}>
                 <a href={event.sourceUrl} target="_blank" rel="nofollow noopener noreferrer">
                   {t.event.toSource}
                   <ExternalLink className="h-4 w-4" />

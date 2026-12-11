@@ -54,7 +54,7 @@ export function EventsPanel({
             when={when}
             locale={locale}
             t={t.eventsNav}
-            end={<AddButton href={routes.newEvent(locale)} label={t.feed.create} />}
+            end={<AddButton href={routes.newEvent(locale)} label={t.feed.create} tip="eventsCreate" />}
           />
           <ListToolbar
             search={<SearchBox action={action} value={filter.q} others={filterToParams({ ...filter, q: null }).toString()} t={t.feed.search} />}

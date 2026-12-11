@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { tip } from "@/lib/tip";
 
 /**
  * A plain link to another page of the feed. Every page has its own address and
@@ -21,7 +22,7 @@ export function FeedPageLink({
   children: React.ReactNode;
 }) {
   return (
-    <Button asChild variant="outline" size="sm" className={className}>
+    <Button asChild variant="outline" size="sm" className={className} {...tip(rel === "prev" ? "pagePrev" : "pageNext")}>
       <Link href={href} rel={rel}>
         {children}
       </Link>
