@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { CommunityLogo } from "@/components/community/community-logo";
 import { EventListItem, eventCardText } from "@/components/event-list-item";
-import { EventsNav } from "@/components/events-nav";
+import { EventsPanel, NewEventButton } from "@/components/events-panel";
 import { Notice } from "@/components/own/notice";
 import { OwnEventSections } from "@/components/own/own-event-sections";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import { requestTime } from "@/lib/request-time";
 import { routes } from "@/lib/routes";
 import { requireSignedIn } from "@/lib/signed-in-page";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/account/events">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/events/mine">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
@@ -32,7 +32,7 @@ export const instant = false;
  * groups they are in. The group parts are built from the same cached public
  * reads as the group pages; only the list of memberships is per person.
  */
-export default async function MyEventsPage({ params }: PageProps<"/[locale]/account/events">) {
+export default async function MyEventsPage({ params }: PageProps<"/[locale]/events/mine">) {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
@@ -57,23 +57,22 @@ export default async function MyEventsPage({ params }: PageProps<"/[locale]/acco
   const member = groups.filter((group) => !manages(group.role));
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-10">
-      <EventsNav current="mine" locale={locale} t={t.eventsNav} />
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{t.own.myEventsTitle}</h1>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline" className="h-11">
+    <main className="relative isolate flex flex-1 flex-col">
+      <EventsPanel
+        current="mine"
+        locale={locale}
+        t={t}
+        title={t.own.myEventsTitle}
+        band={
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <Button asChild variant="outline" className="h-11 rounded-full lg:h-10">
               <Link href={routes.newCommunity(locale)}>{t.community.newCommunity}</Link>
             </Button>
-            <Button asChild className="h-11">
-              <Link href={routes.newEvent(locale)}>{t.own.newEvent}</Link>
-            </Button>
+            <NewEventButton locale={locale} label={t.feed.create} />
           </div>
-        </div>
-        <p className="text-sm text-muted-foreground">{t.own.myEventsLead}</p>
-      </div>
-
+        }
+      >
+      <div className="flex flex-col gap-8 pt-1">
       {events === null || standings === null ? <Notice text={t.auth.unavailable} tone="alert" /> : null}
 
       <Section title={t.own.sectionMine}>
@@ -108,6 +107,8 @@ export default async function MyEventsPage({ params }: PageProps<"/[locale]/acco
           </Button>
         </div>
       )}
+      </div>
+      </EventsPanel>
     </main>
   );
 }

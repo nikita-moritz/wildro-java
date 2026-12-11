@@ -213,7 +213,6 @@ export interface Dictionary {
   /** Saved events: the bookmark on a card and the event page, and the list of them. */
   saved: {
     title: string;
-    lead: string;
     empty: string;
     upcoming: string;
     past: string;
@@ -274,7 +273,6 @@ export interface Dictionary {
   };
   own: {
     myEventsTitle: string;
-    myEventsLead: string;
     sectionMine: string;
     sectionGroupEvents: string;
     groupEventsEmpty: string;
@@ -282,7 +280,6 @@ export interface Dictionary {
     sectionMember: string;
     groupsEmpty: string;
     findGroups: string;
-    newEvent: string;
     empty: string;
     statusDRAFT: string;
     statusPUBLISHED: string;

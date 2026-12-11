@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 // moves in an upgrade the build fails loudly instead of keeping a stale copy.
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
+import { LOCALES } from "./src/lib/locales";
+
 const nextConfig: NextConfig = {
   /**
    * A self-contained server.js with only the files it needs, so a release is one
@@ -80,6 +82,12 @@ const nextConfig: NextConfig = {
       // Its events were numbered and none of them is still ahead; there is no page to map them to.
       { source: "/events/:id(\\d+)", destination: "/de/events", permanent: true },
       { source: "/impressum", destination: "/de/legal-notice", permanent: true },
+      // The event tabs moved under /events/ (owner's call, 2026-12-11); the editor stays in /account/events/.
+      ...[
+        ["account/events", "events/mine"],
+        ["account/saved", "events/saved"],
+        ["archive", "events/archive"],
+      ].map(([from, to]) => ({ source: `/:locale(${LOCALES.join("|")})/${from}`, destination: `/:locale/${to}`, permanent: true })),
       { source: "/datenschutz", destination: "/de/privacy", permanent: true },
       // Accounts, communities and terms are not part of stage one. Temporary,
       // because some of them may come back under these addresses.

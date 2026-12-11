@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { EventListItem, eventCardText } from "@/components/event-list-item";
-import { EventsNav } from "@/components/events-nav";
+import { EventsPanel } from "@/components/events-panel";
 import { FeedPageLink } from "@/components/feed-pagination";
-import { SiteFooter } from "@/components/site-footer";
 import { getDictionary } from "@/lib/dictionaries";
 import { getArchive } from "@/lib/events-api";
 import { parseFeedPage } from "@/lib/feed-page";
@@ -12,7 +11,7 @@ import { isLocale } from "@/lib/locales";
 import { routes } from "@/lib/routes";
 import { alternatesFor } from "@/lib/seo";
 
-export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/archive">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/events/archive">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
@@ -36,7 +35,7 @@ export const instant = false;
  * 2026-12-11). A page per address, with plain links to the next and the
  * previous one, like the feed without its script.
  */
-export default async function ArchivePage({ params, searchParams }: PageProps<"/[locale]/archive">) {
+export default async function ArchivePage({ params, searchParams }: PageProps<"/[locale]/events/archive">) {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
@@ -53,16 +52,10 @@ export default async function ArchivePage({ params, searchParams }: PageProps<"/
   const text = eventCardText(t);
 
   return (
-    <>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-10">
-        <EventsNav current="archive" locale={locale} t={t.eventsNav} />
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{t.archive.title}</h1>
-          <p className="text-sm text-muted-foreground">{t.archive.lead}</p>
-        </div>
-
+      <main className="relative isolate flex flex-1 flex-col">
+        <EventsPanel current="archive" locale={locale} t={t} title={t.archive.title}>
         {archive.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t.archive.empty}</p>
+          <p className="py-16 text-center text-sm text-muted-foreground">{t.archive.empty}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {archive.items.map((event, index) => (
@@ -87,8 +80,7 @@ export default async function ArchivePage({ params, searchParams }: PageProps<"/
             )}
           </div>
         )}
+        </EventsPanel>
       </main>
-      <SiteFooter locale={locale} t={t} />
-    </>
   );
 }

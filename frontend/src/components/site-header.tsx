@@ -70,14 +70,13 @@ export function SiteHeaderBar({ locale, t, pathname = "" }: { locale: Locale; t:
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // "/de/account/events" → section "account", sub "events": each item lights for
+  // "/de/account/events/new" → section "account", sub "events": each item lights for
   // its own part of the site only, never for an address that merely contains its word.
   const [, , section = "", sub = ""] = pathname.split("/");
   const onMap = section === "map";
-  // One's own and the saved events are tabs of the events (components/events-nav.tsx), as is the archive;
-  // the header has no item of their own (owner's call, 2026-12-11), so they light "events".
-  const onEvents =
-    section === "events" || section === "event" || section === "archive" || (section === "account" && (sub === "events" || sub === "saved"));
+  // One's own, the saved events and the archive are tabs under /events/ (components/events-nav.tsx);
+  // the editor of one's events belongs with them too.
+  const onEvents = section === "events" || section === "event" || (section === "account" && sub === "events");
   // "/de" only; an unknown path (the fallback before it is read) lights nothing.
   const onHome = pathname !== "" && section === "";
 

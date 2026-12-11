@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { EventListItem, eventCardText } from "@/components/event-list-item";
-import { EventsNav } from "@/components/events-nav";
+import { EventsPanel } from "@/components/events-panel";
 import { Notice } from "@/components/own/notice";
 import { getDictionary } from "@/lib/dictionaries";
 import { isLocale } from "@/lib/locales";
@@ -11,7 +11,7 @@ import { routes } from "@/lib/routes";
 import { listSaved } from "@/lib/saved";
 import { requireSignedIn } from "@/lib/signed-in-page";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/account/saved">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/events/saved">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
@@ -25,7 +25,7 @@ export const instant = false;
  * The events one saved (owner's call, 2026-12-11): what is ahead, soonest
  * first, and below it, folded, what is over, the most recent first.
  */
-export default async function SavedPage({ params }: PageProps<"/[locale]/account/saved">) {
+export default async function SavedPage({ params }: PageProps<"/[locale]/events/saved">) {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
@@ -40,17 +40,12 @@ export default async function SavedPage({ params }: PageProps<"/[locale]/account
   const text = eventCardText(t);
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-10">
-      <EventsNav current="saved" locale={locale} t={t.eventsNav} />
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.saved.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.saved.lead}</p>
-      </div>
-
+    <main className="relative isolate flex flex-1 flex-col">
+      <EventsPanel current="saved" locale={locale} t={t} title={t.saved.title}>
       {events === null ? (
         <Notice text={t.auth.unavailable} tone="alert" />
       ) : events.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t.saved.empty}</p>
+        <p className="py-16 text-center text-sm text-muted-foreground">{t.saved.empty}</p>
       ) : (
         <>
           {ahead.length > 0 && (
@@ -79,6 +74,7 @@ export default async function SavedPage({ params }: PageProps<"/[locale]/account
           )}
         </>
       )}
+      </EventsPanel>
     </main>
   );
 }

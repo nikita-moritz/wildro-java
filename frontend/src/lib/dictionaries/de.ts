@@ -214,7 +214,6 @@ export const de: Dictionary = {
   eventsNav: { label: "Events", all: "Alle Events", mine: "Meine Events", saved: "Gemerkt", archive: "Archiv" },
   saved: {
     title: "Gemerkte Events",
-    lead: "Events, die du dir für später gemerkt hast. Diese Liste siehst nur du.",
     empty: "Noch nichts gemerkt. Tippe bei einem Event auf das Lesezeichen.",
     upcoming: "Kommende",
     past: "Vorbei",
@@ -292,7 +291,6 @@ export const de: Dictionary = {
   },
   own: {
     myEventsTitle: "Meine Events",
-    myEventsLead: "Entwürfe sieht nur du. Veröffentlichte Events erscheinen sofort in der Liste und auf der Karte.",
     sectionMine: "Von mir",
     sectionGroupEvents: "Aus meinen Gruppen",
     groupEventsEmpty: "In deinen Gruppen steht gerade nichts an.",
@@ -300,7 +298,6 @@ export const de: Dictionary = {
     sectionMember: "Gruppen, in denen ich Mitglied bin",
     groupsEmpty: "Du bist noch in keiner Gruppe.",
     findGroups: "Gruppen entdecken",
-    newEvent: "Neues Event",
     empty: "Du hast noch keine eigenen Events.",
     statusDRAFT: "Entwurf",
     statusPUBLISHED: "Veröffentlicht",
