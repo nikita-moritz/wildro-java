@@ -35,7 +35,7 @@ export function ListPanel({
     <ViewTransition name={LIST_TRANSITION} share="list-grow" default="none">
     <div
       data-feed-panel
-      className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none md:fixed md:top-18 md:bottom-3 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:mx-0 md:w-auto md:max-w-none md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-card md:pt-0 md:pb-3 md:shadow-xl md:tiles-chosen:left-3 md:tiles-chosen:right-3"
+      className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-4 pb-6 tiles-chosen:max-w-none md:fixed md:top-18 md:bottom-3 md:left-[max(0.75rem,calc(50%-21rem))] md:right-[max(0.75rem,calc(50%-21rem))] md:z-10 md:mx-0 md:w-auto md:max-w-none md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:bg-card md:pt-0 md:pb-3 md:shadow-xl md:tiles-chosen:left-3 md:tiles-chosen:right-3 lg:inset-x-0 lg:mx-auto lg:w-2xl lg:min-w-min lg:tiles-chosen:inset-x-3 lg:tiles-chosen:w-auto"
     >
       <h1 className="sr-only">{title}</h1>
 
@@ -51,7 +51,7 @@ export function ListPanel({
       </div>
 
       {scroller(
-        <div data-feed-scroller className="flex flex-col gap-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-4">
+        <div data-feed-scroller className="flex flex-col gap-3 lg:contain-inline-size md:min-h-0 md:flex-1 md:overflow-y-auto md:px-4">
           {children}
         </div>,
       )}
@@ -65,6 +65,11 @@ export function ListPanel({
  * and filters at the right; below, the quick chips with the switches at the right.
  * Over the full-width tiles the box keeps a readable width. On a phone the box
  * has a row of its own, or it is too narrow to type in.
+ *
+ * From lg up the chips and the switches stay on one row and the panel widens
+ * to hold it (owner's call, 2026-12-14): its width is the larger of 42rem and
+ * that row, whatever the language. The list itself never widens the panel
+ * (contain-inline-size on the scroller).
  */
 export function ListToolbar({
   search,
@@ -86,7 +91,7 @@ export function ListToolbar({
         {view}
         {filters}
       </div>
-      <div className="flex basis-full flex-wrap items-center gap-2">
+      <div className="flex basis-full flex-wrap items-center gap-2 lg:flex-nowrap lg:*:flex-nowrap">
         {chips}
         <div className="ml-auto flex flex-wrap items-center gap-2">{switches}</div>
       </div>
